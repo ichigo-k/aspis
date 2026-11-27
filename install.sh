@@ -74,7 +74,8 @@ for tool in $WANT; do
   if command -v install >/dev/null 2>&1; then
     install -m 0755 "$TMP/$tool" "$DIR/$tool" || die "cannot write $DIR/$tool"
   else
-    cp "$TMP/$tool" "$DIR/$tool" || die "cannot write $DIR/$tool"`n    chmod 0755 "$DIR/$tool"
+    cp "$TMP/$tool" "$DIR/$tool" || die "cannot write $DIR/$tool"
+    chmod 0755 "$DIR/$tool"
   fi
   echo "Installed $tool $VER to $DIR/$tool"
 done
