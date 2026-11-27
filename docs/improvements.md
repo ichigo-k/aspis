@@ -42,3 +42,5 @@ Problems:
 - `asp sessions` prints nothing when there are none. It should say "No sessions on my-cloud-pc."
 - `asp detach` only prints the key hint. Either remove it from the list or make it detach from inside a session.
 - Pasting several `asp` lines at once: after `asp new` attaches, the rest go to the server shell ("Command 'asp' not found"). Not a bug, but worth a note in the docs.
+- BUG: `asp sessions my-cloud-pc` printed nothing, but `asp new my-cloud-pc work` then said session "work" already exists. The list hides real sessions.
+- The "already exists" hint says `asp attach <server> work`; it should name the real server: `asp attach my-cloud-pc work`.
