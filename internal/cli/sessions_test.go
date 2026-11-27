@@ -38,6 +38,11 @@ func fakeEnv(t *testing.T, results ...error) (*Env, *[]call, *[]time.Duration) {
 	return env, &calls, &sleeps
 }
 
+var (
+	wantNew    = onServer("aspd session new work", "tmux new-session -s asp-work")
+	wantAttach = onServer("aspd session attach work", "tmux attach-session -t asp-work")
+)
+
 func last(a []string) string { return a[len(a)-1] }
 
 func TestNewRunsTmuxNewSession(t *testing.T) {
@@ -46,7 +51,7 @@ func TestNewRunsTmuxNewSession(t *testing.T) {
 		t.Fatalf("%d %q", code, errs)
 	}
 	c := (*calls)[0]
-	if c.prog != "ssh" || c.args[0] != "-t" || last(c.args) != "tmux new-session -s asp-work" {
+	if c.prog != "ssh" || c.args[0] != "-t" || last(c.args) != wantNew {
 		t.Fatalf("call = %+v", c)
 	}
 }
@@ -59,11 +64,11 @@ func TestReconnectsThenAttaches(t *testing.T) {
 	if len(*calls) != 3 {
 		t.Fatalf("calls = %d", len(*calls))
 	}
-	if last((*calls)[0].args) != "tmux new-session -s asp-work" {
+	if last((*calls)[0].args) != wantNew {
 		t.Fatalf("first = %v", (*calls)[0].args)
 	}
 	for _, c := range (*calls)[1:] {
-		if last(c.args) != "tmux attach-session -t asp-work" {
+		if last(c.args) != wantAttach {
 			t.Fatalf("retry = %v", c.args)
 		}
 	}
@@ -125,10 +130,10 @@ func TestKillAndSessions(t *testing.T) {
 	env, calls, _ := fakeEnv(t)
 	runEnv(t, env, "kill", "web", "work")
 	runEnv(t, env, "sessions", "web")
-	if last((*calls)[0].args) != "tmux kill-session -t asp-work" {
+	if !strings.Contains(last((*calls)[0].args), "aspd session kill work") || !strings.Contains(last((*calls)[0].args), "tmux kill-session -t asp-work") {
 		t.Fatalf("kill = %v", (*calls)[0].args)
 	}
-	if !strings.Contains(last((*calls)[1].args), "tmux list-sessions") {
+	if !strings.Contains(last((*calls)[1].args), "aspd session ls") && strings.Contains(last((*calls)[1].args), "tmux list-sessions") {
 		t.Fatalf("sessions = %v", (*calls)[1].args)
 	}
 }

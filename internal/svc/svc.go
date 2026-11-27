@@ -9,9 +9,11 @@ package svc
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"path/filepath"
 	"sort"
+	"sync"
 	"time"
 
 	"aspis/internal/auditlog"
@@ -68,6 +70,9 @@ type Sessions interface {
 	AttachGuest(ctx context.Context, g GuestAttach, rw io.ReadWriter) error
 	// KickGuest disconnects every attachment by guest from the session.
 	KickGuest(owner, session, guest string) error
+	// SetGuestsOpen(false) makes the session refuse every guest, attached or
+	// not, until SetGuestsOpen(true). Unshare uses it; a new share reopens.
+	SetGuestsOpen(owner, session string, open bool) error
 	// Guests lists guests currently attached to the session.
 	Guests(owner, session string) []string
 }
@@ -80,6 +85,8 @@ type Deps struct {
 	RPC        *rpc.Server
 	Secrets    secrets.Store
 	Now        func() time.Time
+	// Owners are the unix users with owner rights. No member may be given one of these names.
+	Owners []string
 
 	Alerts    AlertSink
 	Directory Directory
@@ -89,6 +96,52 @@ type Deps struct {
 	CA *ca.CA
 	// Mailer returns the configured mailer or mailer.ErrNotConfigured.
 	Mailer func() (mailer.Mailer, error)
+	// EnrollPin returns the enrollment endpoint's TLS fingerprint (hex SHA-256
+	// of its certificate) and its TCP port, or "" when the endpoint is off.
+	// Set by the enroll component; invites bundle it so clients can pin it.
+	EnrollPin func() (fingerprint string, port int)
+	// HostKey returns this server's SSH host public key (authorized_keys
+	// format) so a guest can verify the server, or "" if unknown.
+	HostKey func() string
+
+	enrollMu sync.Mutex
+	enroll   map[string]EnrollHandler
+}
+
+// EnrollRequest is what the enrollment endpoint hands a handler. IP is the
+// peer address as the server saw it, never a value the client sent.
+type EnrollRequest struct {
+	Kind   string          `json:"kind"`
+	Params json.RawMessage `json:"params"`
+	IP     string          `json:"-"`
+}
+
+// EnrollHandler serves one kind of enrollment ("share", later "invite").
+type EnrollHandler func(ctx context.Context, r EnrollRequest) (any, error)
+
+// RegisterEnroll adds a handler for kind. Call it from Init.
+func (d *Deps) RegisterEnroll(kind string, h EnrollHandler) {
+	d.enrollMu.Lock()
+	defer d.enrollMu.Unlock()
+	if d.enroll == nil {
+		d.enroll = map[string]EnrollHandler{}
+	}
+	if _, dup := d.enroll[kind]; dup {
+		panic("svc: duplicate enroll kind " + kind)
+	}
+	d.enroll[kind] = h
+}
+
+// Enroll runs the handler for r.Kind; ok is false if there is none.
+func (d *Deps) Enroll(ctx context.Context, r EnrollRequest) (res any, ok bool, err error) {
+	d.enrollMu.Lock()
+	h := d.enroll[r.Kind]
+	d.enrollMu.Unlock()
+	if h == nil {
+		return nil, false, nil
+	}
+	res, err = h(ctx, r)
+	return res, true, err
 }
 
 // Path joins name under StateDir.

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aspis · Option B · Nightwatch</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { sans: ['Geist', 'sans-serif'], mono: ['Geist Mono', 'monospace'] },
+      colors: {
+        night: { 950: '#0c0b0a', 900: '#121110', 850: '#171614', 800: '#1d1b19', 700: '#2a2724', 600: '#3a3632' },
+        amber: { brand: '#c8873a', soft: '#f0c27a' },
+        ok: '#5fd38d',
+      },
+    },
+  },
+}
+</script>
+</head>
+<body class="min-h-screen bg-[#3b3b3b] p-6 font-sans text-[13px] text-stone-200 antialiased">
+<div class="mx-auto flex max-w-[1400px] overflow-hidden rounded-2xl bg-night-950 ring-1 ring-white/10">
+
+  <!-- Sidebar -->
+  <aside class="flex w-60 shrink-0 flex-col border-r border-white/5 p-3">
+    <button class="flex items-center gap-2 rounded-lg px-2 py-2 hover:bg-white/5">
+      <img src="../../../brand/aspis-shield.svg" alt="" class="h-5 w-5" style="image-rendering:pixelated">
+      <span class="font-semibold text-stone-100">prod-web-1</span>
+      <i data-lucide="chevrons-up-down" class="ml-auto h-4 w-4 text-stone-500"></i>
+    </button>
+    <nav class="mt-3 space-y-0.5" aria-label="Main">
+      <a href="#" aria-current="page" class="flex items-center gap-2.5 rounded-lg bg-night-700 px-2.5 py-2 text-stone-100"><i data-lucide="layout-grid" class="h-4 w-4"></i>Overview</a>
+      <a href="#" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-stone-400 hover:bg-white/5"><i data-lucide="bell" class="h-4 w-4"></i>Alerts<span class="ml-auto rounded bg-amber-brand/20 px-1.5 font-mono text-[11px] text-amber-soft">4</span></a>
+      <p class="px-2.5 pb-1 pt-4 text-[11px] font-medium uppercase tracking-wider text-stone-500">Access</p>
+      <a href="#" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-stone-400 hover:bg-white/5"><i data-lucide="terminal-square" class="h-4 w-4"></i>Sessions</a>
+      <a href="#" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-stone-400 hover:bg-white/5"><i data-lucide="share-2" class="h-4 w-4"></i>Shared sessions</a>
+      <a href="#" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-stone-400 hover:bg-white/5"><i data-lucide="users" class="h-4 w-4"></i>Members</a>
+      <a href="#" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-stone-400 hover:bg-white/5"><i data-lucide="key-round" class="h-4 w-4"></i>Keys &amp; certificates</a>
+      <p class="px-2.5 pb-1 pt-4 text-[11px] font-medium uppercase tracking-wider text-stone-500">Shield</p>
+      <a href="#" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-stone-400 hover:bg-white/5"><i data-lucide="shield-ban" class="h-4 w-4"></i>Blocked IPs</a>
+      <a href="#" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-stone-400 hover:bg-white/5"><i data-lucide="scroll-text" class="h-4 w-4"></i>Activity log</a>
+    </nav>
+    <div class="mt-auto space-y-0.5 pt-6">
+      <a href="#" class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-stone-400 hover:bg-white/5"><i data-lucide="settings" class="h-4 w-4"></i>Settings</a>
+      <div class="mt-2 flex items-center gap-2.5 rounded-xl bg-night-800 p-2.5 ring-1 ring-white/5">
+        <span class="grid h-8 w-8 place-items-center rounded-lg bg-amber-brand font-mono text-xs font-semibold text-night-950">rt</span>
+        <div><p class="text-stone-100">root</p><p class="text-[11px] text-stone-500">owner · via asp dash</p></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="min-w-0 flex-1">
+    <header class="flex items-center gap-4 border-b border-white/5 px-6 py-3">
+      <p class="text-stone-500">prod-web-1 <span class="mx-1">·</span> <span class="text-stone-100">Overview</span></p>
+      <label class="ml-4 flex w-80 items-center gap-2 rounded-lg bg-night-850 px-3 py-1.5 ring-1 ring-white/10">
+        <i data-lucide="search" class="h-4 w-4 text-stone-500"></i>
+        <input class="w-full bg-transparent outline-none placeholder:text-stone-500" placeholder="Search members, IPs, commands">
+        <kbd class="rounded bg-night-700 px-1.5 font-mono text-[11px] text-stone-400">/</kbd>
+      </label>
+      <div class="ml-auto flex items-center gap-1">
+        <span class="mr-2 flex items-center gap-1.5 text-stone-400"><span class="h-1.5 w-1.5 rounded-full bg-ok"></span>Live</span>
+        <button class="relative grid h-8 w-8 place-items-center rounded-lg hover:bg-white/5" aria-label="Alerts"><i data-lucide="bell" class="h-4 w-4"></i><span class="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-amber-brand"></span></button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-[1fr_320px]">
+      <div class="space-y-5 p-6">
+        <div class="flex items-start justify-between">
+          <div>
+            <h1 class="flex items-center gap-2 text-xl font-semibold text-stone-50">prod-web-1 <span class="rounded-md bg-ok/10 px-1.5 py-0.5 text-[11px] font-medium text-ok ring-1 ring-ok/20">● healthy</span></h1>
+            <p class="mt-1 text-stone-400">Ubuntu 24.04 · 203.0.113.24 · up 41 days · aspd 0.4.0</p>
+          </div>
+          <button class="flex items-center gap-1.5 rounded-lg bg-amber-brand px-3 py-2 font-medium text-night-950 hover:bg-amber-soft"><i data-lucide="user-plus" class="h-4 w-4"></i>Invite</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <section class="rounded-xl bg-night-900 p-5 ring-1 ring-white/5">
+            <h2 class="flex items-center gap-2 font-medium text-stone-100"><i data-lucide="users" class="h-4 w-4 text-amber-soft"></i>People on the server</h2>
+            <p class="mt-4 text-5xl font-semibold tracking-tight text-stone-50">3</p>
+            <p class="mt-2 text-stone-400">connected now · <span class="text-stone-200">7 members</span>, 1 invite waiting</p>
+          </section>
+          <section class="rounded-xl bg-night-900 p-5 ring-1 ring-white/5">
+            <h2 class="flex items-center gap-2 font-medium text-stone-100"><i data-lucide="shield" class="h-4 w-4 text-ok"></i>Shield</h2>
+            <p class="mt-4 text-5xl font-semibold tracking-tight text-stone-50">318</p>
+            <p class="mt-2 text-stone-400">failed logins in 24 h · <span class="text-stone-200">12 addresses blocked</span></p>
+          </section>
+        </div>
+
+        <section class="rounded-xl bg-night-900 p-5 ring-1 ring-white/5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-medium text-stone-100">Failed logins</h2>
+            <div class="flex items-center gap-2">
+              <span class="flex items-center gap-1.5 rounded-md bg-night-800 px-2 py-1 ring-1 ring-white/10"><span class="h-2.5 w-2.5 rounded-sm bg-amber-brand"></span>SSH</span>
+              <span class="flex items-center gap-1.5 rounded-md bg-night-800 px-2 py-1 ring-1 ring-white/10"><span class="h-2.5 w-2.5 rounded-sm bg-stone-500"></span>Invite codes</span>
+              <button class="flex items-center gap-1 rounded-md bg-night-800 px-2 py-1 ring-1 ring-white/10">Hourly <i data-lucide="chevron-down" class="h-3.5 w-3.5"></i></button>
+            </div>
+          </div>
+          <div id="grid" class="mt-5 flex justify-between gap-[3px]" aria-label="Failed logins per hour, last 48 hours"></div>
+          <div class="mt-2 flex justify-between font-mono text-[11px] text-stone-500"><span>Tue 00:00</span><span>Tue 12:00</span><span>Wed 00:00</span><span>Wed 12:00</span><span>now</span></div>
+        </section>
+
+        <section class="overflow-hidden rounded-xl bg-night-900 ring-1 ring-white/5">
+          <div class="flex items-center justify-between p-5 pb-3">
+            <h2 class="font-medium text-stone-100">Live sessions</h2>
+            <a href="#" class="rounded-md bg-night-800 px-2.5 py-1 ring-1 ring-white/10 hover:bg-night-700">All sessions</a>
+          </div>
+          <table class="w-full text-left">
+            <thead class="bg-night-850 text-[11px] uppercase tracking-wider text-stone-500">
+              <tr><th class="px-5 py-2 font-medium">Session</th><th class="px-5 py-2 font-medium">Owner</th><th class="px-5 py-2 font-medium">Status</th><th class="px-5 py-2 font-medium">Guests</th><th class="px-5 py-2 text-right font-medium">Started</th><th class="px-5 py-2"></th></tr>
+            </thead>
+            <tbody class="divide-y divide-white/5">
+              <tr class="hover:bg-white/[.02]"><td class="px-5 py-3 font-mono text-stone-100"><i data-lucide="terminal" class="mr-2 inline h-4 w-4 text-stone-500"></i>deploy</td><td class="px-5 py-3">root</td><td class="px-5 py-3"><span class="rounded-md bg-amber-brand/15 px-1.5 py-0.5 text-[11px] text-amber-soft ring-1 ring-amber-brand/25">● shared</span></td><td class="px-5 py-3">bob (ro), eve</td><td class="px-5 py-3 text-right font-mono text-stone-400">09:12</td><td class="px-5 py-3 text-right"><button class="rounded-md px-2 py-1 text-red-300 hover:bg-red-500/10">Unshare</button></td></tr>
+              <tr class="hover:bg-white/[.02]"><td class="px-5 py-3 font-mono text-stone-100"><i data-lucide="terminal" class="mr-2 inline h-4 w-4 text-stone-500"></i>logs</td><td class="px-5 py-3">ann</td><td class="px-5 py-3"><span class="rounded-md bg-stone-500/15 px-1.5 py-0.5 text-[11px] text-stone-300 ring-1 ring-white/10">● idle</span></td><td class="px-5 py-3 text-stone-500">—</td><td class="px-5 py-3 text-right font-mono text-stone-400">08:40</td><td class="px-5 py-3 text-right"><button class="rounded-md px-2 py-1 text-stone-400 hover:bg-white/5">End</button></td></tr>
+              <tr class="hover:bg-white/[.02]"><td class="px-5 py-3 font-mono text-stone-100"><i data-lucide="terminal" class="mr-2 inline h-4 w-4 text-stone-500"></i>db-migrate</td><td class="px-5 py-3">carol</td><td class="px-5 py-3"><span class="rounded-md bg-ok/10 px-1.5 py-0.5 text-[11px] text-ok ring-1 ring-ok/20">● active</span></td><td class="px-5 py-3 text-stone-500">—</td><td class="px-5 py-3 text-right font-mono text-stone-400">07:55</td><td class="px-5 py-3 text-right"><button class="rounded-md px-2 py-1 text-stone-400 hover:bg-white/5">End</button></td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <!-- Right rail: alerts feed -->
+      <aside class="flex flex-col border-l border-white/5">
+        <div class="flex items-center justify-between border-b border-white/5 px-5 py-3"><h2 class="font-medium text-stone-100">Alerts</h2><button class="text-stone-500 hover:text-stone-300">Mark all read</button></div>
+        <ol class="flex-1 space-y-1 p-3">
+          <li class="rounded-lg bg-night-850 p-3 ring-1 ring-white/5"><p class="flex items-center gap-2 text-stone-100"><i data-lucide="shield-ban" class="h-4 w-4 text-red-400"></i>45.33.12.9 blocked</p><p class="mt-1 text-stone-400">10 wrong invite codes in 4 minutes. Blocked for 15 min.</p><p class="mt-2 font-mono text-[11px] text-stone-500">2 min ago</p></li>
+          <li class="rounded-lg p-3 hover:bg-white/[.03]"><p class="flex items-center gap-2 text-stone-100"><i data-lucide="map-pin" class="h-4 w-4 text-amber-soft"></i>New sign-in place</p><p class="mt-1 text-stone-400">carol signed in with GitHub from 81.2.69.160 (was 92.40.1.8).</p><p class="mt-2 font-mono text-[11px] text-stone-500">1 h ago</p></li>
+          <li class="rounded-lg p-3 hover:bg-white/[.03]"><p class="flex items-center gap-2 text-stone-100"><i data-lucide="crown" class="h-4 w-4 text-amber-soft"></i>New admin</p><p class="mt-1 text-stone-400">root made ann an admin.</p><p class="mt-2 font-mono text-[11px] text-stone-500">3 h ago</p></li>
+          <li class="rounded-lg p-3 hover:bg-white/[.03]"><p class="flex items-center gap-2 text-stone-100"><i data-lucide="user-check" class="h-4 w-4 text-ok"></i>dave joined</p><p class="mt-1 text-stone-400">Accepted an email invite as user.</p><p class="mt-2 font-mono text-[11px] text-stone-500">yesterday</p></li>
+        </ol>
+        <div class="border-t border-white/5 p-4">
+          <p class="text-stone-500">Command attribution</p>
+          <p class="mt-2 rounded-lg bg-night-850 p-3 font-mono text-[12px] text-stone-300 ring-1 ring-white/5"><span class="text-amber-soft">bob</span> ran: systemctl restart nginx<br><span class="text-stone-500">deploy · 9 min ago</span></p>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+<p class="mt-4 text-center font-mono text-xs text-stone-400">Option B · Nightwatch — dark, dense, operator console. Mockup with sample data.</p>
+<script>
+// Sample data for the hour grid: 48 columns, 12 rows. Taller = more failures.
+const g = document.getElementById('grid');
+const vals = [2,1,3,5,9,4,2,1,0,1,2,6,8,11,7,3,2,1,4,6,9,12,10,5,3,2,1,1,2,3,5,8,12,12,9,6,4,3,2,4,7,10,8,5,3,2,1,2];
+vals.forEach(v => { const col = document.createElement('div'); col.className = 'flex flex-1 flex-col-reverse gap-[3px]'; for (let r = 0; r < 12; r++) { const c = document.createElement('span'); c.className = 'h-2.5 rounded-[2px] ' + (r < v ? (v > 9 ? 'bg-amber-brand' : 'bg-amber-brand/60') : 'bg-white/[.04]'); col.appendChild(c); } g.appendChild(col); });
+lucide.createIcons();
+</script>
+</body>
+</html>

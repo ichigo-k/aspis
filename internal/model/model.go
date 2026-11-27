@@ -78,7 +78,10 @@ const (
 type AllowEntry struct {
 	Kind  AllowKind `json:"kind"`
 	Value string    `json:"value"` // "alice", "acme/ops", "example.com"
-	Role  Role      `json:"role"`
+	// ID is the stable GitHub numeric user id for a github:<user> rule. Logins
+	// can be renamed or reused, so the rule matches on this, never on Value.
+	ID   string `json:"id,omitempty"`
+	Role Role   `json:"role"`
 }
 
 // BlockEntry is a firewall block managed by Shield.

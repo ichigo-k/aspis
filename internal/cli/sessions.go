@@ -9,8 +9,9 @@ import (
 	"aspis/internal/sshconfig"
 )
 
-// v0.1 sessions use tmux on the server. Sessions are named "asp-<name>" so asp
-// never touches the user's own tmux sessions. aspd replaces this later.
+// Sessions use aspd's native keeper (`aspd session ...`) when the server has
+// aspd, and tmux otherwise. tmux sessions are named "asp-<name>" so asp never
+// touches the user's own tmux sessions.
 const (
 	sessionPrefix = "asp-"
 	sshExitLost   = 255 // ssh's own exit code when the connection fails or drops
@@ -41,8 +42,16 @@ func runNew(env *Env, args []string) error {
 	if err != nil {
 		return err
 	}
-	first := "tmux new-session -s " + tmuxTarget(session)
+	first := onServer("aspd session new "+session, "tmux new-session -s "+tmuxTarget(session))
 	return roam(env, server, session, first)
+}
+
+// onServer builds the remote command: use aspd's native session keeper when
+// the server has it, otherwise fall back to tmux. The session name is already
+// validated, and the script sits in double quotes so it survives any login
+// shell (bash, zsh, fish).
+func onServer(aspdCmd, tmuxCmd string) string {
+	return `sh -c "if command -v aspd >/dev/null 2>&1; then ` + aspdCmd + `; else ` + tmuxCmd + `; fi"`
 }
 
 func runAttach(env *Env, args []string) error {
@@ -53,7 +62,9 @@ func runAttach(env *Env, args []string) error {
 	return roam(env, server, session, attachCmd(session))
 }
 
-func attachCmd(session string) string { return "tmux attach-session -t " + tmuxTarget(session) }
+func attachCmd(session string) string {
+	return onServer("aspd session attach "+session, "tmux attach-session -t "+tmuxTarget(session))
+}
 
 // roam runs the remote command in a terminal and, if the connection drops,
 // reconnects and reattaches until the user leaves on purpose.
@@ -94,8 +105,8 @@ func runSessions(env *Env, args []string) error {
 	if _, err := store(env).Get(args[0]); err != nil {
 		return err
 	}
-	const list = `tmux list-sessions -F '#{session_name} created #{t:session_created} attached #{session_attached}' 2>/dev/null | sed -n 's/^` + sessionPrefix + `//p'`
-	return execOf(env)("ssh", []string{args[0], list})
+	const tmuxList = `tmux list-sessions -F '#{session_name} created #{t:session_created} attached #{session_attached}' 2>/dev/null | sed -n 's/^` + sessionPrefix + `//p'`
+	return execOf(env)("ssh", []string{args[0], onServer("aspd session ls", tmuxList)})
 }
 
 func runDetach(env *Env, args []string) error {
@@ -108,7 +119,7 @@ func runKill(env *Env, args []string) error {
 	if err != nil {
 		return err
 	}
-	return execOf(env)("ssh", []string{server, "tmux kill-session -t " + tmuxTarget(session)})
+	return execOf(env)("ssh", []string{server, onServer("aspd session kill "+session, "tmux kill-session -t "+tmuxTarget(session))})
 }
 
 // ---- file transfer and ports (thin wrappers over scp and ssh) ----

@@ -16,6 +16,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"time"
 
 	"golang.org/x/crypto/ssh"
@@ -59,11 +60,24 @@ func LoadOrCreate(dir string) (*CA, error) {
 			return nil, err
 		}
 		b = pem.EncodeToMemory(block)
-		if err := os.WriteFile(keyPath, b, 0o600); err != nil {
+		// O_EXCL: never write through a file or link that appeared meanwhile.
+		f, err := os.OpenFile(keyPath, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		if err != nil {
+			return nil, err
+		}
+		if _, err := f.Write(b); err != nil {
+			f.Close()
+			return nil, err
+		}
+		if err := f.Close(); err != nil {
 			return nil, err
 		}
 	} else if err != nil {
 		return nil, err
+	} else if fi, err := os.Lstat(keyPath); err != nil {
+		return nil, err
+	} else if !fi.Mode().IsRegular() || (runtime.GOOS != "windows" && fi.Mode().Perm()&0o077 != 0) {
+		return nil, fmt.Errorf("ca: %s must be a plain file readable only by its owner (chmod 600)", keyPath)
 	}
 	signer, err := ssh.ParsePrivateKey(b)
 	if err != nil {

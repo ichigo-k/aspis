@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aspis · Option C · Ledger</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { sans: ['Space Grotesk', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+      colors: {
+        paper: '#f2efe6', paper2: '#e9e5d8', ink: '#141310', line: '#141310',
+        volt: '#c8f04a', amber: { brand: '#c8873a' }, danger: '#d2452e',
+      },
+    },
+  },
+}
+</script>
+</head>
+<body class="min-h-screen bg-paper font-sans text-ink antialiased">
+<!-- Top bar -->
+<header class="border-b border-ink/15">
+  <div class="mx-auto flex max-w-[1360px] items-center gap-8 px-8 py-4">
+    <a href="#" class="flex items-center gap-2 font-semibold tracking-tight"><img src="../../../brand/aspis-shield.svg" alt="" class="h-5 w-5" style="image-rendering:pixelated">ASPIS</a>
+    <nav class="flex gap-6 text-sm" aria-label="Main">
+      <a href="#" aria-current="page" class="border-b-2 border-ink pb-0.5 font-medium">Overview</a>
+      <a href="#" class="text-ink/60 hover:text-ink">Sessions</a>
+      <a href="#" class="text-ink/60 hover:text-ink">Members</a>
+      <a href="#" class="text-ink/60 hover:text-ink">Keys</a>
+      <a href="#" class="text-ink/60 hover:text-ink">Shield</a>
+      <a href="#" class="text-ink/60 hover:text-ink">Activity</a>
+      <a href="#" class="text-ink/60 hover:text-ink">Settings</a>
+    </nav>
+    <div class="ml-auto flex items-center gap-3 font-mono text-xs">
+      <span class="text-ink/60">root@prod-web-1</span>
+      <button class="bg-ink px-3 py-2 uppercase tracking-wider text-paper hover:bg-ink/85">+ Invite</button>
+    </div>
+  </div>
+</header>
+
+<main class="mx-auto max-w-[1360px] px-8 py-10">
+  <!-- Hero row -->
+  <section class="grid grid-cols-[1.2fr_1fr] gap-10">
+    <div>
+      <p class="font-mono text-[11px] uppercase tracking-[.2em] text-ink/50">[ 01 ] Server</p>
+      <h1 class="mt-3 text-6xl font-semibold leading-[1.02] tracking-tight">prod-web-1 is <span class="bg-volt px-1">healthy.</span></h1>
+      <p class="mt-4 max-w-md text-ink/70">Ubuntu 24.04 at 203.0.113.24. Up 41 days. Three people are connected and Shield blocked twelve addresses today.</p>
+      <div class="mt-6 flex gap-3 font-mono text-xs uppercase tracking-wider">
+        <button class="bg-ink px-4 py-3 text-paper hover:bg-ink/85">Open sessions</button>
+        <button class="border border-ink px-4 py-3 hover:bg-ink hover:text-paper">See what happened →</button>
+      </div>
+      <dl class="mt-10 grid grid-cols-4 border-t border-ink/15 pt-5">
+        <div><dt class="font-mono text-[11px] uppercase text-ink/50">CPU</dt><dd class="mt-1 text-3xl font-semibold">23%</dd></div>
+        <div><dt class="font-mono text-[11px] uppercase text-ink/50">Memory</dt><dd class="mt-1 text-3xl font-semibold">4.1<span class="text-base text-ink/50">/8 GB</span></dd></div>
+        <div><dt class="font-mono text-[11px] uppercase text-ink/50">Disk</dt><dd class="mt-1 text-3xl font-semibold">62%</dd></div>
+        <div><dt class="font-mono text-[11px] uppercase text-ink/50">Members</dt><dd class="mt-1 text-3xl font-semibold">7</dd></div>
+      </dl>
+    </div>
+
+    <!-- Live card -->
+    <div class="self-start bg-ink p-6 text-paper shadow-[12px_12px_0_0_rgba(20,19,16,.12)]">
+      <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-[.2em] text-paper/50"><span>[ Live now ]</span><span class="flex items-center gap-1.5 text-volt"><span class="h-1.5 w-1.5 bg-volt"></span>streaming</span></div>
+      <p class="mt-4 text-5xl font-semibold tracking-tight">318<span class="ml-2 align-middle font-mono text-sm text-paper/50">failed logins / 24 h</span></p>
+      <p class="mt-1 font-mono text-xs text-volt">12 addresses blocked · 0 got in</p>
+      <ul class="mt-6 divide-y divide-paper/10 font-mono text-xs">
+        <li class="flex items-center justify-between py-2.5"><span>▸ 45.33.12.9</span><span class="text-paper/50">142 tries</span><span class="text-danger">BLOCKED</span></li>
+        <li class="flex items-center justify-between py-2.5"><span>▸ 185.220.101.4</span><span class="text-paper/50">88 tries</span><span class="text-danger">BLOCKED</span></li>
+        <li class="flex items-center justify-between py-2.5"><span>▸ 2001:db8:4::/64</span><span class="text-paper/50">51 tries</span><button class="bg-volt px-2 py-0.5 text-ink">BLOCK</button></li>
+      </ul>
+      <p class="mt-4 font-mono text-[11px] uppercase tracking-wider text-paper/40">Updated 3 s ago</p>
+    </div>
+  </section>
+
+  <!-- Three blocks -->
+  <section class="mt-14">
+    <p class="font-mono text-[11px] uppercase tracking-[.2em] text-ink/50">[ 02 ] Right now</p>
+    <div class="mt-4 grid grid-cols-3 border border-ink">
+      <div class="border-r border-ink p-6">
+        <p class="font-mono text-xs text-ink/50">[ <i data-lucide="terminal" class="inline h-3.5 w-3.5"></i> ]</p>
+        <h2 class="mt-4 text-xl font-semibold leading-tight">3 live<br>sessions</h2>
+        <ul class="mt-4 space-y-2 text-sm">
+          <li class="flex justify-between"><span class="font-mono">deploy</span><span class="bg-volt px-1.5 font-mono text-[11px]">SHARED · 2</span></li>
+          <li class="flex justify-between"><span class="font-mono">logs</span><span class="font-mono text-[11px] text-ink/50">ann · idle</span></li>
+          <li class="flex justify-between"><span class="font-mono">db-migrate</span><span class="font-mono text-[11px] text-ink/50">carol</span></li>
+        </ul>
+        <a href="#" class="mt-6 inline-block font-mono text-[11px] uppercase tracking-wider hover:underline">Manage sessions →</a>
+      </div>
+      <div class="border-r border-ink p-6">
+        <p class="font-mono text-xs text-ink/50">[ <i data-lucide="users" class="inline h-3.5 w-3.5"></i> ]</p>
+        <h2 class="mt-4 text-xl font-semibold leading-tight">7 members,<br>1 invite open</h2>
+        <ul class="mt-4 space-y-2 text-sm">
+          <li class="flex justify-between"><span>ann</span><span class="font-mono text-[11px]">ADMIN</span></li>
+          <li class="flex justify-between"><span>carol</span><span class="font-mono text-[11px] text-ink/50">github · user</span></li>
+          <li class="flex justify-between"><span>frank@corp.com</span><span class="font-mono text-[11px] text-amber-brand">PENDING 41 h</span></li>
+        </ul>
+        <a href="#" class="mt-6 inline-block font-mono text-[11px] uppercase tracking-wider hover:underline">Manage members →</a>
+      </div>
+      <div class="p-6">
+        <p class="font-mono text-xs text-ink/50">[ <i data-lucide="bell" class="inline h-3.5 w-3.5"></i> ]</p>
+        <h2 class="mt-4 text-xl font-semibold leading-tight">4 alerts<br>to read</h2>
+        <ul class="mt-4 space-y-2 text-sm">
+          <li><span class="text-danger">●</span> 45.33.12.9 blocked <span class="font-mono text-[11px] text-ink/50">2 m</span></li>
+          <li><span class="text-amber-brand">●</span> carol signed in from a new place <span class="font-mono text-[11px] text-ink/50">1 h</span></li>
+          <li><span class="text-ink/40">●</span> ann is now an admin <span class="font-mono text-[11px] text-ink/50">3 h</span></li>
+        </ul>
+        <a href="#" class="mt-6 inline-block font-mono text-[11px] uppercase tracking-wider hover:underline">All alerts →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Activity -->
+  <section class="mt-14">
+    <div class="flex items-end justify-between">
+      <div><p class="font-mono text-[11px] uppercase tracking-[.2em] text-ink/50">[ 03 ] Activity</p><h2 class="mt-2 text-3xl font-semibold tracking-tight">Who did what.</h2></div>
+      <div class="flex gap-2 font-mono text-[11px] uppercase">
+        <button class="bg-ink px-3 py-2 text-paper">All</button><button class="border border-ink/30 px-3 py-2">Logins</button><button class="border border-ink/30 px-3 py-2">Commands</button><button class="border border-ink/30 px-3 py-2">Shield</button>
+      </div>
+    </div>
+    <table class="mt-5 w-full border-t border-ink text-left text-sm">
+      <tbody class="divide-y divide-ink/10">
+        <tr><td class="w-28 py-3 font-mono text-xs text-ink/50">15:42:10</td><td class="w-28 py-3 font-mono text-[11px] uppercase">Shield</td><td class="py-3"><b>45.33.12.9</b> blocked after 10 wrong invite codes</td><td class="py-3 text-right"><button class="font-mono text-[11px] uppercase hover:underline">Unblock</button></td></tr>
+        <tr><td class="py-3 font-mono text-xs text-ink/50">15:35:02</td><td class="py-3 font-mono text-[11px] uppercase">Command</td><td class="py-3"><b>bob</b> ran <code class="bg-paper2 px-1 font-mono text-xs">systemctl restart nginx</code> in <span class="font-mono">deploy</span></td><td class="py-3 text-right"><button class="font-mono text-[11px] uppercase hover:underline">Kick bob</button></td></tr>
+        <tr><td class="py-3 font-mono text-xs text-ink/50">14:44:51</td><td class="py-3 font-mono text-[11px] uppercase">Login</td><td class="py-3"><b>carol</b> signed in with GitHub from 81.2.69.160 <span class="bg-amber-brand/20 px-1 font-mono text-[11px]">NEW PLACE</span></td><td class="py-3 text-right"><button class="font-mono text-[11px] uppercase hover:underline">Revoke</button></td></tr>
+        <tr><td class="py-3 font-mono text-xs text-ink/50">12:03:17</td><td class="py-3 font-mono text-[11px] uppercase">Role</td><td class="py-3"><b>root</b> made <b>ann</b> an admin</td><td class="py-3"></td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<footer class="bg-ink">
+  <div class="mx-auto flex max-w-[1360px] items-center justify-between px-8 py-5 font-mono text-[11px] uppercase tracking-wider text-paper/50">
+    <span>aspd 0.4.0 · localhost only · tunnel via asp dash</span><span>Option C · Ledger — editorial, sharp, high contrast. Mockup with sample data.</span>
+  </div>
+</footer>
+<script>lucide.createIcons()</script>
+</body>
+</html>
