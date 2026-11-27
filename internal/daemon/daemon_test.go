@@ -96,3 +96,21 @@ func TestUnidentifiedPeerRefused(t *testing.T) {
 		t.Fatalf("got %+v", r)
 	}
 }
+
+func TestUserDefaults(t *testing.T) {
+	s, sock := userDefaults(0, "/root", false)
+	if s != DefaultStateDir || sock != DefaultSocket {
+		t.Fatal("root must use system folders", s, sock)
+	}
+	s, sock = userDefaults(1000, "/home/k", false)
+	want := filepath.Join("/home/k", ".local", "state", "aspd")
+	if s != want || sock != filepath.Join(want, "aspd.sock") {
+		t.Fatal("normal user must use home folders", s, sock)
+	}
+	if _, sock = userDefaults(1000, "/home/k", true); sock != DefaultSocket {
+		t.Fatal("normal user must reach a root daemon", sock)
+	}
+	if s, _ = userDefaults(-1, "", false); s != DefaultStateDir {
+		t.Fatal("no uid: system folders", s)
+	}
+}
