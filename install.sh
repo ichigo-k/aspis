@@ -60,7 +60,7 @@ mkdir -p "$DIR" || die "cannot create $DIR"
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT INT TERM
-BASE="https://github.com/$REPO/releases/download/$TAG"
+BASE="${ASPIS_DOWNLOAD_BASE:-https://github.com/$REPO/releases/download}/$TAG"
 curl -fsSL -o "$TMP/checksums.txt" "$BASE/checksums.txt" || die "cannot download checksums.txt"
 
 for tool in $WANT; do

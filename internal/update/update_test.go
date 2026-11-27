@@ -1,9 +1,11 @@
 package update
 
 import (
+	"bytes"
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"sync/atomic"
@@ -119,5 +121,42 @@ func TestDisabled(t *testing.T) {
 	t.Setenv(EnvOff, "")
 	if Disabled() {
 		t.Fatal("should be on")
+	}
+}
+
+func TestNonInteractiveOutputIsNotATerminal(t *testing.T) {
+	if IsTerminal(&bytes.Buffer{}) {
+		t.Fatal("a buffer is not a terminal")
+	}
+	f, err := os.CreateTemp(t.TempDir(), "out")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	if IsTerminal(f) {
+		t.Fatal("a plain file is not a terminal")
+	}
+}
+
+func TestCacheHitNeedsNoNetwork(t *testing.T) {
+	s, hits := fake(t, 200, `{"tag_name":"v2.0.0"}`)
+	c := &Checker{URL: s.URL, CacheFile: filepath.Join(t.TempDir(), "u.json")}
+	if _, err := c.Latest(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	s.Close() // server gone: a fresh cache must still answer
+	got, err := c.Latest(context.Background())
+	if err != nil || got != "v2.0.0" || *hits != 1 {
+		t.Fatal(got, err, *hits)
+	}
+}
+
+func TestOlderAndSameReleaseGiveNoNotice(t *testing.T) {
+	for _, tag := range []string{"v1.0.0", "v0.9.0"} {
+		s, _ := fake(t, 200, `{"tag_name":"`+tag+`"}`)
+		got, err := (&Checker{URL: s.URL}).Latest(context.Background())
+		if err != nil || Newer("1.0.0", got) {
+			t.Fatalf("%s: no notice expected (%v)", tag, err)
+		}
 	}
 }

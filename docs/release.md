@@ -30,7 +30,7 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-The tag must start with `v`. The workflow `Release` runs the tests, then GoReleaser. When it is green, the Releases page has the downloads and the checksum file, and the tap and bucket have new files.
+The tag must start with `v`. The workflow `release` first runs the whole `ci` workflow (see below). If any check fails, nothing is released. Then it runs GoReleaser. When it is green, the Releases page has the downloads and the checksum file, and the tap and bucket have new files.
 
 Check it: open the Actions tab and watch the run.
 
@@ -53,3 +53,20 @@ The scripts never use sudo. They install to `/usr/local/bin` if you can write th
 
 - Tap or bucket step fails with 401/403: the token is wrong or lacks write access. Fix the secret, then delete the tag (`git push origin :refs/tags/v0.1.0`, `git tag -d v0.1.0`) and tag again.
 - Test step fails: fix the code, then re-tag as above.
+
+## Tests that guard releases
+
+The `ci` workflow (`.github/workflows/ci.yml`) runs on every pull request and every push to a branch. `release.yml` runs the same file before it releases.
+
+| Check | What it catches |
+| --- | --- |
+| gofmt, `go vet`, `go test` on Ubuntu, macOS and Windows | Bugs on one system only. This is where the Linux and Mac terminal tests run. |
+| Builds for linux, darwin, windows, each amd64 and arm64 | Code that does not compile somewhere. |
+| `goreleaser check` and `goreleaser build --snapshot` | A broken `.goreleaser.yaml`, or a build that no longer makes both `asp` and `aspd`. |
+| `shellcheck install.sh` and a parse of `install.ps1` | Mistakes in the install scripts. |
+| `internal/release/install_test.go` (inside `go test`) | `install.sh` picks the right file for each OS and CPU, refuses unknown ones, refuses a bad checksum and installs nothing, and honours `--server` and `--both`. It uses a fake release folder and a fake `uname`. It skips if `sh` or `curl` is missing. |
+| `internal/update/update_test.go` and `internal/cli/update_test.go` | Update alert: newer, same, older, bad JSON, slow server, cache under 24 hours, opt-out variable, no notice when output is not a terminal. |
+
+To make a failed check block merging: Settings, Branches, add a rule for `main`, tick "Require status checks to pass", and pick the `ci` checks.
+
+To run the install test by hand on a Mac or Linux box: `go test ./internal/release`.

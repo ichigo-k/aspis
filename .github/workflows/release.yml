@@ -8,7 +8,12 @@ permissions:
   contents: write
 
 jobs:
+  # Same checks as every pull request. If any fail, "release" never starts.
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   release:
+    needs: ci
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,8 +22,6 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: Test
-        run: go test ./...
       - uses: goreleaser/goreleaser-action@v6
         with:
           version: "~> v2"
