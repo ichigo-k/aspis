@@ -1,12 +1,12 @@
 #!/bin/sh
 # Install asp (client) and/or aspd (server) from GitHub Releases.
-#   curl -fsSL https://raw.githubusercontent.com/ichigo-k/aspis/main/install.sh | sh
+#   curl -fsSL https://github.com/ichigo-k/aspis-releases/releases/latest/download/install.sh | sh
 #   ... | sh -s -- --server     (aspd only)
 #   ... | sh -s -- --both
 # Never runs sudo. Installs to ~/.local/bin, or /usr/local/bin if you can write there.
 set -eu
 
-REPO="ichigo-k/aspis"
+REPO="ichigo-k/aspis-releases"
 WANT="asp"
 for a in "$@"; do
   case "$a" in

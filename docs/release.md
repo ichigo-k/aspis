@@ -5,21 +5,18 @@ GitHub Actions builds both for Linux, Mac and Windows (amd64 and arm64).
 
 ## One-time setup (owner does this once)
 
-1. **Make the repo public.** Open `ichigo-k/aspis` on GitHub, go to Settings, then Danger Zone, then "Change visibility". The install scripts and the update check cannot download from a private repo.
-2. **Create two empty public repos** on your account `ichigo-k`:
-   - `homebrew-tap` (holds the Mac/Linux Homebrew formulas)
-   - `scoop-bucket` (holds the Windows Scoop manifests)
+The source repo `ichigo-k/aspis` stays private. Downloads live in public repos, so installs work without a login:
 
-   Add a README to each so they are not empty.
-3. **Make two tokens.** On GitHub go to Settings, Developer settings, Personal access tokens, Fine-grained tokens.
-   - Token one: access to only `homebrew-tap`, permission "Contents: Read and write".
-   - Token two: access to only `scoop-bucket`, permission "Contents: Read and write".
-4. **Save them as secrets** in the `aspis` repo: Settings, Secrets and variables, Actions, "New repository secret".
-   - Name `HOMEBREW_TAP_TOKEN`, value token one.
-   - Name `SCOOP_BUCKET_TOKEN`, value token two.
+- `ichigo-k/aspis-releases` holds the release files and the install scripts.
+- `ichigo-k/homebrew-tap` holds the Homebrew formulas.
+- `ichigo-k/scoop-bucket` holds the Scoop manifests.
+
+These three repos already exist. What is left:
+
+1. **Make one token.** On GitHub go to Settings, Developer settings, Personal access tokens, Fine-grained tokens. Give it access to only the three public repos above, with "Contents: Read and write".
+2. **Save it as one secret** in the private `aspis` repo: Settings, Secrets and variables, Actions, "New repository secret". Name it `RELEASES_TOKEN`. It publishes the release files and updates the Homebrew and Scoop repos.
 
    Never paste a token in a file or a chat.
-5. **Check the Actions permission.** Settings, Actions, General, "Workflow permissions": pick "Read and write permissions".
 
 ## Each release
 
@@ -38,7 +35,7 @@ Check it: open the Actions tab and watch the run.
 
 | What | Mac / Linux | Windows |
 | --- | --- | --- |
-| Client `asp` | `curl -fsSL https://raw.githubusercontent.com/ichigo-k/aspis/main/install.sh \| sh` | `irm https://raw.githubusercontent.com/ichigo-k/aspis/main/install.ps1 \| iex` |
+| Client `asp` | `curl -fsSL https://github.com/ichigo-k/aspis-releases/releases/latest/download/install.sh \| sh` | `irm https://github.com/ichigo-k/aspis-releases/releases/latest/download/install.ps1 \| iex` |
 | Server `aspd` | add `-s -- --server` after `sh` | add `-Server` (see top of `install.ps1`) |
 | Homebrew | `brew install ichigo-k/tap/asp` or `.../aspd` | |
 | Scoop | | `scoop bucket add ichigo-k https://github.com/ichigo-k/scoop-bucket` then `scoop install asp` |
