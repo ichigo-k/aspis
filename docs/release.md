@@ -13,16 +13,11 @@ The source repo `ichigo-k/aspis` stays private. Downloads live in public repos, 
 
 These three repos already exist. What is left:
 
-1. **Make three tokens**, one per repo, so a leak of one cannot touch the others. On GitHub go to Settings, Developer settings, Personal access tokens, Fine-grained tokens. Each token gets access to only one repo, with Repository permissions, Contents: "Read and write":
-   - token one: only `aspis-releases`
-   - token two: only `homebrew-tap`
-   - token three: only `scoop-bucket`
-2. **Save them as three secrets** in the private `aspis` repo. Run each command and paste the token when it asks (never paste a token in a file or a chat):
-   ```
-   gh secret set RELEASES_TOKEN -R ichigo-k/aspis
-   gh secret set HOMEBREW_TAP_TOKEN -R ichigo-k/aspis
-   gh secret set SCOOP_BUCKET_TOKEN -R ichigo-k/aspis
-   ```
+1. **Make one token.** On GitHub go to Settings, Developer settings, Personal access tokens, Fine-grained tokens. Give it access to only the three public repos above, with "Contents: Read and write".
+2. **Save it as one secret** in the private `aspis` repo: Settings, Secrets and variables, Actions, "New repository secret". Name it `RELEASES_TOKEN`. It publishes the release files and updates the Homebrew and Scoop repos.
+
+   Never paste a token in a file or a chat.
+
 ## Each release
 
 ```
