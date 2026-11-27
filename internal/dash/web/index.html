@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aspis dashboard</title>
+<link rel="icon" href="/aspis-shield.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script src="/tw-config.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script defer src="/app.js"></script>
+<script defer src="https://unpkg.com/alpinejs@3.14.1/dist/cdn.min.js"></script>
+<style>[x-cloak]{display:none!important} .pixel{image-rendering:pixelated}</style>
+</head>
+<body class="h-full bg-night-950 font-sans text-[13px] text-stone-200 antialiased" x-data="dash" x-cloak>
+
+<!-- Signed out -->
+<template x-if="signedOut">
+  <div class="grid h-full place-items-center p-6">
+    <div class="max-w-md rounded-2xl bg-night-900 p-8 ring-1 ring-white/10">
+      <img src="/aspis-shield.svg" alt="" class="pixel h-8 w-8">
+      <h1 class="mt-4 text-lg font-semibold text-stone-50">You are signed out</h1>
+      <p class="mt-2 text-stone-400">Run <code class="rounded bg-night-800 px-1.5 py-0.5 font-mono text-amber-soft">asp dash &lt;server&gt;</code> on your computer to open the dashboard again.</p>
+    </div>
+  </div>
+</template>
+
+<template x-if="me && !signedOut">
+<div class="flex h-full">
+
+  <!-- Sidebar -->
+  <aside class="flex w-60 shrink-0 flex-col border-r border-white/5 p-3">
+    <div class="flex items-center gap-2 px-2 py-2">
+      <img src="/aspis-shield.svg" alt="" class="pixel h-5 w-5">
+      <span class="truncate font-semibold text-stone-100" x-text="me.server"></span>
+    </div>
+    <nav class="mt-3 space-y-0.5" aria-label="Main">
+      <template x-for="p in pages" :key="p.id || p.group">
+        <div>
+          <template x-if="p.group"><p class="px-2.5 pb-1 pt-4 text-[11px] font-medium uppercase tracking-wider text-stone-500" x-text="p.group"></p></template>
+          <template x-if="!p.group">
+            <a :href="'#' + p.id" @click.prevent="go(p.id)" :aria-current="page === p.id ? 'page' : null"
+               class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 outline-none focus-visible:ring-2 focus-visible:ring-amber-brand"
+               :class="page === p.id ? 'bg-night-700 text-stone-100' : 'text-stone-400 hover:bg-white/5 hover:text-stone-200'">
+              <span x-html="icon(p.icon)"></span><span x-text="p.label"></span>
+            </a>
+          </template>
+        </div>
+      </template>
+    </nav>
+    <div class="mt-auto space-y-0.5 pt-6">
+      <a href="#settings" @click.prevent="go('settings')" :aria-current="page === 'settings' ? 'page' : null"
+         class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 outline-none focus-visible:ring-2 focus-visible:ring-amber-brand"
+         :class="page === 'settings' ? 'bg-night-700 text-stone-100' : 'text-stone-400 hover:bg-white/5 hover:text-stone-200'">
+        <span x-html="icon('settings')"></span>Settings</a>
+      <div class="mt-2 flex items-center gap-2.5 rounded-xl bg-night-800 p-2.5 ring-1 ring-white/5">
+        <span class="grid h-8 w-8 place-items-center rounded-lg bg-amber-brand font-mono text-xs font-semibold uppercase text-night-950" x-text="me.user.slice(0,2)"></span>
+        <div class="min-w-0 flex-1"><p class="truncate text-stone-100" x-text="me.user"></p><p class="text-[11px] text-stone-500" x-text="(me.owner ? 'owner' : me.role) + ' · via asp dash'"></p></div>
+        <button @click="logout()" class="grid h-8 w-8 place-items-center rounded-lg text-stone-400 hover:bg-white/5 hover:text-stone-100" title="Sign out" aria-label="Sign out"><span x-html="icon('log-out')"></span></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="flex min-w-0 flex-1 flex-col">
+    <header class="flex items-center gap-4 border-b border-white/5 px-6 py-3">
+      <p class="text-stone-500"><span x-text="me.server"></span> <span class="mx-1">·</span> <span class="text-stone-100" x-text="title()"></span></p>
+      <label class="ml-4 flex w-80 items-center gap-2 rounded-lg bg-night-850 px-3 py-1.5 ring-1 ring-white/10 focus-within:ring-amber-brand/60">
+        <span class="text-stone-500" x-html="icon('search')"></span>
+        <input x-ref="search" x-model="q" class="w-full bg-transparent outline-none placeholder:text-stone-500" placeholder="Filter this page" aria-label="Filter this page">
+        <kbd class="rounded bg-night-700 px-1.5 font-mono text-[11px] text-stone-400">/</kbd>
+      </label>
+      <div class="ml-auto flex items-center gap-3 text-stone-400">
+        <span x-show="busy" class="font-mono text-[11px]">loading…</span>
+        <span class="flex items-center gap-1.5" :title="loadedAt ? 'Updated ' + loadedAt.toLocaleTimeString() : ''"><span class="h-1.5 w-1.5 rounded-full bg-ok"></span>Live</span>
+        <button @click="load()" class="grid h-8 w-8 place-items-center rounded-lg hover:bg-white/5 hover:text-stone-100" aria-label="Refresh"><span x-html="icon('refresh-cw')"></span></button>
+      </div>
+    </header>
+
+    <div class="min-h-0 flex-1 overflow-y-auto">
+
+      <!-- ===== Overview ===== -->
+      <template x-if="page === 'overview' && data.ov">
+        <div class="grid grid-cols-[1fr_320px]">
+          <div class="space-y-5 p-6">
+            <div class="flex items-start justify-between">
+              <div>
+                <h1 class="flex items-center gap-2 text-xl font-semibold text-stone-50"><span x-text="data.ov.server"></span>
+                  <span class="rounded-md bg-ok/10 px-1.5 py-0.5 text-[11px] font-medium text-ok ring-1 ring-ok/20">● running</span></h1>
+                <p class="mt-1 text-stone-400" x-text="[data.ov.os, uptime(), 'aspd ' + data.ov.version].join(' · ')"></p>
+              </div>
+              <button @click="go('members'); openInvite()" class="flex items-center gap-1.5 rounded-lg bg-amber-brand px-3 py-2 font-medium text-night-950 hover:bg-amber-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-soft"><span x-html="icon('user-plus')"></span>Invite</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <section class="rounded-xl bg-night-900 p-5 ring-1 ring-white/5">
+                <h2 class="flex items-center gap-2 font-medium text-stone-100"><span class="text-amber-soft" x-html="icon('users')"></span>People on the server</h2>
+                <p class="mt-4 text-5xl font-semibold tracking-tight text-stone-50" x-text="data.ov.people_now"></p>
+                <p class="mt-2 text-stone-400">connected now · <span class="text-stone-200" x-text="data.ov.members + ' members'"></span><span x-text="data.ov.invites ? ', ' + data.ov.invites + ' invite(s) waiting' : ''"></span></p>
+              </section>
+              <section class="rounded-xl bg-night-900 p-5 ring-1 ring-white/5">
+                <h2 class="flex items-center gap-2 font-medium text-stone-100"><span class="text-ok" x-html="icon('shield')"></span>Shield</h2>
+                <p class="mt-4 text-5xl font-semibold tracking-tight text-stone-50" x-text="data.ov.failed_24h"></p>
+                <p class="mt-2 text-stone-400">refused sign-ins in 24 h · <span class="text-stone-200" x-text="data.ov.blocked + ' blocked now'"></span></p>
+              </section>
+            </div>
+
+            <section class="grid grid-cols-4 divide-x divide-white/5 rounded-xl bg-night-900 py-4 ring-1 ring-white/5">
+              <div class="px-5"><p class="text-stone-500">CPU</p><p class="mt-1 text-2xl font-semibold text-stone-50" x-text="data.ov.system.has_cpu ? Math.round(data.ov.system.cpu) + '%' : '—'"></p></div>
+              <div class="px-5"><p class="text-stone-500">Memory</p><p class="mt-1 text-2xl font-semibold text-stone-50"><span x-text="memPct() === null ? '—' : memPct() + '%'"></span> <span class="text-sm font-normal text-stone-500" x-show="data.ov.system.mem_total" x-text="'of ' + fmtBytes(data.ov.system.mem_total)"></span></p></div>
+              <div class="px-5"><p class="text-stone-500">Disk</p><p class="mt-1 text-2xl font-semibold text-stone-50"><span x-text="diskPct() === null ? '—' : diskPct() + '%'"></span> <span class="text-sm font-normal text-stone-500" x-show="data.ov.system.disk_total" x-text="'of ' + fmtBytes(data.ov.system.disk_total)"></span></p></div>
+              <div class="px-5"><p class="text-stone-500">Live sessions</p><p class="mt-1 text-2xl font-semibold text-stone-50" x-text="data.ov.sessions"></p></div>
+            </section>
+
+            <section class="rounded-xl bg-night-900 p-5 ring-1 ring-white/5">
+              <div class="flex items-center justify-between">
+                <h2 class="font-medium text-stone-100">Refused sign-ins <span class="font-normal text-stone-500">· last 48 hours, per hour</span></h2>
+                <span class="flex items-center gap-1.5 text-stone-400"><span class="h-2.5 w-2.5 rounded-sm bg-amber-brand"></span>busiest hours</span>
+              </div>
+              <div class="mt-5 flex justify-between gap-[3px]" role="img" :aria-label="'Refused sign-ins per hour; ' + data.ov.failed_24h + ' in the last 24 hours'">
+                <template x-for="c in cells()" :key="c.hour">
+                  <div class="flex flex-1 flex-col-reverse gap-[3px]" :title="clock(c.hour) + ': ' + c.n">
+                    <template x-for="r in 12" :key="r"><span class="h-2.5 rounded-[2px]" :class="r <= c.lit ? (c.hot ? 'bg-amber-brand' : 'bg-amber-brand/55') : 'bg-white/[.04]'"></span></template>
+                  </div>
+                </template>
+              </div>
+              <div class="mt-2 flex justify-between font-mono text-[11px] text-stone-500"><span>48 h ago</span><span>24 h ago</span><span>now</span></div>
+              <template x-if="data.ov.sources.length">
+                <ul class="mt-5 space-y-2.5 border-t border-white/5 pt-4">
+                  <template x-for="s in data.ov.sources" :key="s.ip">
+                    <li class="grid grid-cols-[160px_48px_1fr_80px] items-center gap-4">
+                      <span class="font-mono text-stone-200" x-text="s.ip"></span>
+                      <span class="text-right font-mono text-stone-400" x-text="s.count"></span>
+                      <span class="h-1.5 rounded-full" :class="s.blocked ? 'bg-amber-brand' : 'bg-stone-600'" :style="'width:' + Math.max(4, s.count / maxSource() * 100) + '%'"></span>
+                      <span class="text-right">
+                        <template x-if="s.blocked"><span class="rounded-md bg-red-500/10 px-1.5 py-0.5 text-[11px] text-red-300 ring-1 ring-red-500/20">blocked</span></template>
+                        <template x-if="!s.blocked"><button @click="blockIP(s.ip)" class="rounded-md bg-night-800 px-2 py-0.5 text-[11px] ring-1 ring-white/10 hover:bg-night-700">Block</button></template>
+                      </span>
+                    </li>
+                  </template>
+                </ul>
+              </template>
+            </section>
+
+            <section class="overflow-hidden rounded-xl bg-night-900 ring-1 ring-white/5">
+              <div class="flex items-center justify-between p-5 pb-3">
+                <h2 class="font-medium text-stone-100">Live sessions</h2>
+                <button @click="go('sessions')" class="rounded-md bg-night-800 px-2.5 py-1 ring-1 ring-white/10 hover:bg-night-700">All sessions</button>
+              </div>
+              <div x-show="!(data.sessions || []).length" class="px-5 pb-5 text-stone-500">Nobody has a session open right now.</div>
+              <table x-show="(data.sessions || []).length" class="w-full text-left">
+                <thead class="bg-night-850 text-[11px] uppercase tracking-wider text-stone-500"><tr><th class="px-5 py-2 font-medium">Session</th><th class="px-5 py-2 font-medium">Owner</th><th class="px-5 py-2 font-medium">Status</th><th class="px-5 py-2 font-medium">Guests</th><th class="px-5 py-2 text-right font-medium">Started</th></tr></thead>
+                <tbody class="divide-y divide-white/5">
+                  <template x-for="s in (data.sessions || []).slice(0, 5)" :key="s.owner + '/' + s.name">
+                    <tr class="hover:bg-white/[.02]">
+                      <td class="px-5 py-3 font-mono text-stone-100" x-text="s.name"></td>
+                      <td class="px-5 py-3" x-text="s.owner"></td>
+                      <td class="px-5 py-3"><span class="rounded-md px-1.5 py-0.5 text-[11px] ring-1" :class="s.guests.length ? 'bg-amber-brand/15 text-amber-soft ring-amber-brand/25' : s.attached ? 'bg-ok/10 text-ok ring-ok/20' : 'bg-stone-500/15 text-stone-300 ring-white/10'" x-text="s.guests.length ? '● shared' : s.attached ? '● in use' : '● idle'"></span></td>
+                      <td class="px-5 py-3" :class="s.guests.length ? '' : 'text-stone-500'" x-text="s.guests.join(', ') || '—'"></td>
+                      <td class="px-5 py-3 text-right font-mono text-stone-400" x-text="clock(s.created)"></td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </section>
+          </div>
+
+          <aside class="flex flex-col border-l border-white/5">
+            <div class="flex items-center justify-between border-b border-white/5 px-5 py-3"><h2 class="font-medium text-stone-100">Alerts</h2><button @click="go('alerts')" class="text-stone-500 hover:text-stone-300">See all</button></div>
+            <p x-show="!data.ov.alerts.length" class="p-5 text-stone-500">No alerts. Things are quiet.</p>
+            <ol class="space-y-1 p-3">
+              <template x-for="(a, i) in data.ov.alerts" :key="a.time + i">
+                <li class="rounded-lg p-3" :class="i === 0 ? 'bg-night-850 ring-1 ring-white/5' : 'hover:bg-white/[.03]'">
+                  <p class="text-stone-100" x-text="describe(a)"></p>
+                  <p class="mt-2 font-mono text-[11px] text-stone-500" x-text="ago(a.time)"></p>
+                </li>
+              </template>
+            </ol>
+            <div class="mt-auto border-t border-white/5 p-4" x-show="data.ov.commands.length">
+              <p class="text-stone-500">Guest commands</p>
+              <template x-for="(c, i) in data.ov.commands" :key="c.time + i">
+                <p class="mt-2 rounded-lg bg-night-850 p-3 font-mono text-[12px] text-stone-300 ring-1 ring-white/5"><span class="text-amber-soft" x-text="c.actor"></span> ran: <span x-text="(c.detail && c.detail.line) || ''"></span><br><span class="text-stone-500" x-text="(c.session || '') + ' · ' + ago(c.time)"></span></p>
+              </template>
+            </div>
+          </aside>
+        </div>
+      </template>
+
+      <!-- ===== Alerts ===== -->
+      <template x-if="page === 'alerts'">
+        <div class="mx-auto max-w-3xl space-y-4 p-6">
+          <div><h1 class="text-xl font-semibold text-stone-50">Alerts</h1><p class="mt-1 text-stone-400">Things that may need a look: new admins, new joiners, sign-ins from new places, blocked addresses.</p></div>
+          <p x-show="!(data.alerts || []).length" class="rounded-xl bg-night-900 p-6 text-stone-500 ring-1 ring-white/5">No alerts yet.</p>
+          <ol class="divide-y divide-white/5 overflow-hidden rounded-xl bg-night-900 ring-1 ring-white/5">
+            <template x-for="(a, i) in (data.alerts || []).filter(a => matches(describe(a)))" :key="a.time + i">
+              <li class="flex items-start gap-3 p-4"><span class="mt-0.5 text-amber-soft" x-html="icon('bell')"></span><div class="flex-1"><p class="text-stone-100" x-text="describe(a)"></p><p class="mt-1 font-mono text-[11px] text-stone-500" x-text="new Date(a.time).toLocaleString() + ' · ' + ago(a.time)"></p></div></li>
+            </template>
+          </ol>
+        </div>
+      </template>
+
+      <!-- ===== Sessions / Shared ===== -->
+      <template x-if="page === 'sessions' || page === 'shared'">
+        <div class="space-y-4 p-6">
+          <div>
+            <h1 class="text-xl font-semibold text-stone-50" x-text="page === 'shared' ? 'Shared sessions' : 'Sessions'"></h1>
+            <p class="mt-1 text-stone-400" x-text="page === 'shared' ? 'Sessions with guests in them right now. Remove one guest, or stop sharing to remove them all.' : 'Every session kept by aspd on this server, for every account.'"></p>
+          </div>
+          <template x-for="list in [page === 'shared' ? shared() : (data.sessions || [])]">
+            <div>
+              <p x-show="!list.length" class="rounded-xl bg-night-900 p-6 text-stone-500 ring-1 ring-white/5" x-text="page === 'shared' ? 'Nothing is shared right now.' : 'No sessions are open right now.'"></p>
+              <div x-show="list.length" class="overflow-hidden rounded-xl bg-night-900 ring-1 ring-white/5">
+                <table class="w-full text-left">
+                  <thead class="bg-night-850 text-[11px] uppercase tracking-wider text-stone-500"><tr><th class="px-5 py-2 font-medium">Session</th><th class="px-5 py-2 font-medium">Owner</th><th class="px-5 py-2 font-medium">Status</th><th class="px-5 py-2 font-medium">Guests</th><th class="px-5 py-2 font-medium">Started</th><th class="px-5 py-2"></th></tr></thead>
+                  <tbody class="divide-y divide-white/5">
+                    <template x-for="s in list.filter(s => matches(s.name, s.owner, s.guests.join(' ')))" :key="s.owner + '/' + s.name">
+                      <tr class="align-top hover:bg-white/[.02]">
+                        <td class="px-5 py-3 font-mono text-stone-100" x-text="s.name"></td>
+                        <td class="px-5 py-3"><span x-text="s.owner"></span><span x-show="s.mine" class="ml-1 text-stone-500">(you)</span></td>
+                        <td class="px-5 py-3"><span class="rounded-md px-1.5 py-0.5 text-[11px] ring-1" :class="s.guests.length ? 'bg-amber-brand/15 text-amber-soft ring-amber-brand/25' : s.attached ? 'bg-ok/10 text-ok ring-ok/20' : 'bg-stone-500/15 text-stone-300 ring-white/10'" x-text="s.guests.length ? '● shared' : s.attached ? '● in use' : '● idle'"></span></td>
+                        <td class="px-5 py-3">
+                          <span x-show="!s.guests.length" class="text-stone-500">—</span>
+                          <div class="flex flex-wrap gap-1.5">
+                            <template x-for="g in s.guests" :key="g">
+                              <span class="flex items-center gap-1 rounded-md bg-night-800 py-0.5 pl-2 pr-0.5 ring-1 ring-white/10"><span x-text="g"></span>
+                                <button x-show="!s.locked" @click="kick(s, g)" class="grid h-5 w-5 place-items-center rounded text-stone-400 hover:bg-red-500/15 hover:text-red-300" :aria-label="'Remove ' + g"><span x-html="icon('x')"></span></button></span>
+                            </template>
+                          </div>
+                        </td>
+                        <td class="px-5 py-3 font-mono text-stone-400" x-text="new Date(s.created).toLocaleString()"></td>
+                        <td class="px-5 py-3 text-right">
+                          <span x-show="s.locked" class="text-[11px] text-stone-500" title="Only a server owner can change an owner's sessions">owner only</span>
+                          <div x-show="!s.locked" class="flex justify-end gap-1">
+                            <button x-show="s.guests.length" @click="unshare(s)" class="rounded-md px-2 py-1 text-amber-soft hover:bg-amber-brand/10">Stop sharing</button>
+                            <button x-show="page === 'sessions'" @click="endSession(s)" class="rounded-md px-2 py-1 text-red-300 hover:bg-red-500/10">End</button>
+                          </div>
+                        </td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </template>
+        </div>
+      </template>
+
+      <!-- ===== Members ===== -->
+      <template x-if="page === 'members'">
+        <div class="space-y-5 p-6">
+          <div class="flex items-start justify-between">
+            <div><h1 class="text-xl font-semibold text-stone-50">Members</h1><p class="mt-1 text-stone-400">People with their own account on this server.</p></div>
+            <button @click="openInvite()" class="flex items-center gap-1.5 rounded-lg bg-amber-brand px-3 py-2 font-medium text-night-950 hover:bg-amber-soft"><span x-html="icon('user-plus')"></span>Invite</button>
+          </div>
+          <p x-show="!(data.members || []).length" class="rounded-xl bg-night-900 p-6 text-stone-500 ring-1 ring-white/5">No members yet. Invite someone with a GitHub name or an email address.</p>
+          <div x-show="(data.members || []).length" class="overflow-hidden rounded-xl bg-night-900 ring-1 ring-white/5">
+            <table class="w-full text-left">
+              <thead class="bg-night-850 text-[11px] uppercase tracking-wider text-stone-500"><tr><th class="px-5 py-2 font-medium">Name</th><th class="px-5 py-2 font-medium">Role</th><th class="px-5 py-2 font-medium">Came from</th><th class="px-5 py-2 font-medium">Last sign-in</th><th class="px-5 py-2 font-medium">Access ends</th><th class="px-5 py-2"></th></tr></thead>
+              <tbody class="divide-y divide-white/5">
+                <template x-for="m in (data.members || []).filter(m => matches(m.name, m.identity, m.role, m.method))" :key="m.name">
+                  <tr class="hover:bg-white/[.02]">
+                    <td class="px-5 py-3 font-medium text-stone-100" x-text="m.name"></td>
+                    <td class="px-5 py-3">
+                      <select :value="m.role" @change="setRole(m, $event.target.value)" :disabled="!me.owner && m.role === 'admin'" :aria-label="'Role of ' + m.name"
+                              class="rounded-md bg-night-800 px-2 py-1 ring-1 ring-white/10 disabled:opacity-60">
+                        <option value="user">user</option><option value="admin" :disabled="!me.owner">admin</option>
+                      </select>
+                    </td>
+                    <td class="px-5 py-3 text-stone-400" x-text="m.identity || m.method"></td>
+                    <td class="px-5 py-3 text-stone-400" x-text="m.last_login ? ago(m.last_login) + (m.last_ip ? ' · ' + m.last_ip : '') : 'never'"></td>
+                    <td class="px-5 py-3 text-stone-400" x-text="m.expires_at ? until(m.expires_at) : 'never'"></td>
+                    <td class="px-5 py-3 text-right"><button x-show="me.owner || m.role !== 'admin'" @click="revoke(m)" class="rounded-md px-2 py-1 text-red-300 hover:bg-red-500/10">Remove</button></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <section class="rounded-xl bg-night-900 p-5 ring-1 ring-white/5">
+              <h2 class="font-medium text-stone-100">Invites waiting</h2>
+              <p class="mt-1 text-stone-500">Codes work once, for 48 hours. A lost code cannot be shown again: cancel it and invite again.</p>
+              <p x-show="!(data.invites || []).length" class="mt-4 text-stone-500">None.</p>
+              <ul class="mt-3 divide-y divide-white/5">
+                <template x-for="i in (data.invites || [])" :key="i.id">
+                  <li class="flex items-center gap-3 py-2.5"><div class="min-w-0 flex-1"><p class="truncate text-stone-100" x-text="i.who"></p><p class="text-[11px] text-stone-500" x-text="i.role + ' · account ' + i.name + ' · ' + until(i.expires)"></p></div>
+                    <button @click="cancelInvite(i)" class="rounded-md px-2 py-1 text-stone-400 hover:bg-white/5 hover:text-stone-100">Cancel</button></li>
+                </template>
+              </ul>
+            </section>
+            <section class="rounded-xl bg-night-900 p-5 ring-1 ring-white/5">
+              <h2 class="font-medium text-stone-100">Banned from sign-in</h2>
+              <p class="mt-1 text-stone-500">People you removed, or whose time ran out. Sign-in refuses them even if a rule matches.</p>
+              <p x-show="!(data.denied || []).length" class="mt-4 text-stone-500">Nobody.</p>
+              <ul class="mt-3 divide-y divide-white/5">
+                <template x-for="id in (data.denied || [])" :key="id">
+                  <li class="flex items-center gap-3 py-2.5"><span class="min-w-0 flex-1 truncate font-mono text-stone-300" x-text="id"></span><button @click="unban(id)" class="rounded-md px-2 py-1 text-stone-400 hover:bg-white/5 hover:text-stone-100">Unban</button></li>
+                </template>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </template>
+
+      <!-- ===== Keys ===== -->
+      <template x-if="page === 'keys'">
+        <div class="space-y-5 p-6">
+          <div><h1 class="text-xl font-semibold text-stone-50">Keys &amp; certificates</h1><p class="mt-1 text-stone-400">Login keys aspd manages, and short-lived certificates it signed in the last 24 hours.</p></div>
+          <section class="overflow-hidden rounded-xl bg-night-900 ring-1 ring-white/5">
+            <h2 class="p-5 pb-3 font-medium text-stone-100">Member keys</h2>
+            <p x-show="!(data.keys || []).length" class="px-5 pb-5 text-stone-500">No member keys. People who sign in with GitHub or Google use certificates instead.</p>
+            <table x-show="(data.keys || []).length" class="w-full text-left">
+              <thead class="bg-night-850 text-[11px] uppercase tracking-wider text-stone-500"><tr><th class="px-5 py-2 font-medium">Member</th><th class="px-5 py-2 font-medium">Type</th><th class="px-5 py-2 font-medium">Fingerprint</th><th class="px-5 py-2"></th></tr></thead>
+              <tbody class="divide-y divide-white/5">
+                <template x-for="(k, i) in (data.keys || []).filter(k => matches(k.member, k.fingerprint, k.comment))" :key="k.fingerprint + i">
+                  <tr><td class="px-5 py-3 text-stone-100" x-text="k.member"></td><td class="px-5 py-3 font-mono text-stone-400" x-text="k.type"></td><td class="px-5 py-3 font-mono text-stone-300" x-text="k.fingerprint"></td>
+                    <td class="px-5 py-3 text-right"><button x-show="me.owner || k.role !== 'admin'" @click="revoke({name: k.member})" class="rounded-md px-2 py-1 text-red-300 hover:bg-red-500/10">Remove access</button></td></tr>
+                </template>
+              </tbody>
+            </table>
+          </section>
+          <section class="overflow-hidden rounded-xl bg-night-900 ring-1 ring-white/5">
+            <h2 class="p-5 pb-1 font-medium text-stone-100">Certificates signed (24 h)</h2>
+            <p class="px-5 pb-3 text-stone-500">They end on their own (sign-in: 12 hours, shared session: 30 minutes). Removing the person stops theirs at once.</p>
+            <p x-show="!(data.certs || []).length" class="px-5 pb-5 text-stone-500">None in the last 24 hours.</p>
+            <table x-show="(data.certs || []).length" class="w-full text-left">
+              <thead class="bg-night-850 text-[11px] uppercase tracking-wider text-stone-500"><tr><th class="px-5 py-2 font-medium">When</th><th class="px-5 py-2 font-medium">For</th><th class="px-5 py-2 font-medium">Kind</th><th class="px-5 py-2 font-medium">Serial</th></tr></thead>
+              <tbody class="divide-y divide-white/5">
+                <template x-for="(c, i) in (data.certs || []).filter(c => matches(c.actor, describe(c)))" :key="c.time + i">
+                  <tr><td class="px-5 py-3 font-mono text-stone-400" x-text="new Date(c.time).toLocaleString()"></td><td class="px-5 py-3 text-stone-100" x-text="c.actor"></td>
+                    <td class="px-5 py-3 text-stone-400" x-text="c.type === 'share' ? 'guest in ' + (c.detail.owner || '') + '/' + (c.session || '') : 'sign-in with ' + (c.detail.provider || '')"></td>
+                    <td class="px-5 py-3 font-mono text-stone-500" x-text="(c.detail && c.detail.serial) || '—'"></td></tr>
+                </template>
+              </tbody>
+            </table>
+          </section>
+        </div>
+      </template>
+
+      <!-- ===== Blocked ===== -->
+      <template x-if="page === 'blocked'">
+        <div class="space-y-5 p-6">
+          <div><h1 class="text-xl font-semibold text-stone-50">Blocked IPs</h1><p class="mt-1 text-stone-400">Addresses refused at aspd's sign-up port. Firewall blocking for SSH itself comes with Shield (Phase 5).</p></div>
+          <form @submit.prevent="block()" class="flex flex-wrap items-end gap-3 rounded-xl bg-night-900 p-5 ring-1 ring-white/5">
+            <label class="flex flex-col gap-1"><span class="text-stone-400">Address</span><input x-model="blockForm.ip" required placeholder="203.0.113.9" class="w-56 rounded-lg bg-night-850 px-3 py-2 font-mono outline-none ring-1 ring-white/10 focus:ring-amber-brand/60"></label>
+            <label class="flex flex-col gap-1"><span class="text-stone-400">For</span>
+              <select x-model="blockForm.minutes" class="rounded-lg bg-night-850 px-3 py-2 ring-1 ring-white/10"><option value="60">1 hour</option><option value="1440">1 day</option><option value="10080">7 days</option><option value="43200">30 days</option></select></label>
+            <label class="flex flex-1 flex-col gap-1"><span class="text-stone-400">Why (optional)</span><input x-model="blockForm.reason" maxlength="120" class="rounded-lg bg-night-850 px-3 py-2 outline-none ring-1 ring-white/10 focus:ring-amber-brand/60"></label>
+            <button class="rounded-lg bg-amber-brand px-4 py-2 font-medium text-night-950 hover:bg-amber-soft">Block</button>
+            <p x-show="blockForm.error" class="w-full text-red-300" x-text="blockForm.error" role="alert"></p>
+          </form>
+          <div class="overflow-hidden rounded-xl bg-night-900 ring-1 ring-white/5">
+            <p x-show="!(data.blocked || []).length" class="p-6 text-stone-500">Nothing is blocked right now.</p>
+            <table x-show="(data.blocked || []).length" class="w-full text-left">
+              <thead class="bg-night-850 text-[11px] uppercase tracking-wider text-stone-500"><tr><th class="px-5 py-2 font-medium">Address</th><th class="px-5 py-2 font-medium">Why</th><th class="px-5 py-2 font-medium">By</th><th class="px-5 py-2 font-medium">Ends</th><th class="px-5 py-2"></th></tr></thead>
+              <tbody class="divide-y divide-white/5">
+                <template x-for="b in (data.blocked || []).filter(b => matches(b.addr, b.reason))" :key="b.addr">
+                  <tr><td class="px-5 py-3 font-mono text-stone-100" x-text="b.addr"></td><td class="px-5 py-3 text-stone-400" x-text="b.reason"></td><td class="px-5 py-3 text-stone-400" x-text="b.manual ? 'an admin' : 'Shield, automatically'"></td><td class="px-5 py-3 text-stone-400" x-text="until(b.until)"></td>
+                    <td class="px-5 py-3 text-right"><button @click="unblock(b)" class="rounded-md px-2 py-1 text-stone-300 hover:bg-white/5">Unblock</button></td></tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </template>
+
+      <!-- ===== Activity ===== -->
+      <template x-if="page === 'activity'">
+        <div class="space-y-4 p-6">
+          <div class="flex items-end justify-between">
+            <div><h1 class="text-xl font-semibold text-stone-50">Activity log</h1><p class="mt-1 text-stone-400">Who did what, newest first. Secrets are never written here.</p></div>
+            <div class="flex gap-1 rounded-lg bg-night-900 p-1 ring-1 ring-white/5" role="tablist">
+              <template x-for="k in [['','All'],['logins','Sign-ins'],['commands','Guest commands'],['shares','Sharing'],['members','Members'],['shield','Shield']]" :key="k[0]">
+                <button role="tab" :aria-selected="actKind === k[0]" @click="actKind = k[0]; load()" class="rounded-md px-2.5 py-1" :class="actKind === k[0] ? 'bg-night-700 text-stone-100' : 'text-stone-400 hover:text-stone-200'" x-text="k[1]"></button>
+              </template>
+            </div>
+          </div>
+          <p x-show="!(data.events || []).length" class="rounded-xl bg-night-900 p-6 text-stone-500 ring-1 ring-white/5">Nothing logged yet.</p>
+          <div x-show="(data.events || []).length" class="overflow-hidden rounded-xl bg-night-900 ring-1 ring-white/5">
+            <table class="w-full text-left">
+              <thead class="bg-night-850 text-[11px] uppercase tracking-wider text-stone-500"><tr><th class="w-56 px-5 py-2 font-medium">When</th><th class="px-5 py-2 font-medium">What happened</th><th class="w-40 px-5 py-2 font-medium">From</th></tr></thead>
+              <tbody class="divide-y divide-white/5">
+                <template x-for="(e, i) in (data.events || []).filter(e => matches(describe(e), e.ip || '', e.type))" :key="e.time + i">
+                  <tr><td class="whitespace-nowrap px-5 py-2.5 font-mono text-stone-500" x-text="new Date(e.time).toLocaleString()"></td>
+                    <td class="px-5 py-2.5"><span class="mr-2 inline-block h-1.5 w-1.5 rounded-full align-middle" :class="{bad:'bg-red-400',warn:'bg-amber-soft',good:'bg-ok',plain:'bg-stone-600'}[kindOf(e)]"></span><span :class="e.type === 'command' ? 'font-mono text-stone-300' : 'text-stone-200'" x-text="describe(e)"></span></td>
+                    <td class="px-5 py-2.5 font-mono text-stone-500" x-text="e.ip || ''"></td></tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </template>
+
+      <!-- ===== Settings ===== -->
+      <template x-if="page === 'settings' && data.settings">
+        <div class="mx-auto max-w-4xl space-y-5 p-6">
+          <div><h1 class="text-xl font-semibold text-stone-50">Settings</h1><p class="mt-1 text-stone-400">Sign-in, who may join, Shield limits and the sign-up port.</p></div>
+
+          <section class="rounded-xl bg-night-900 p-5 ring-1 ring-white/5">
+            <h2 class="font-medium text-stone-100">Sign-in with GitHub or Google</h2>
+            <p class="mt-1 text-stone-500">Use your own OAuth app with the device flow turned on. The secret is stored encrypted and is never shown again.</p>
+            <div class="mt-4 grid grid-cols-2 gap-3">
+              <template x-for="p in data.sso" :key="p.provider">
+                <div class="flex items-center gap-3 rounded-lg bg-night-850 p-3 ring-1 ring-white/5">
+                  <span class="flex-1 capitalize text-stone-100" x-text="p.provider === 'github' ? 'GitHub' : 'Google'"></span>
+                  <span class="rounded-md px-1.5 py-0.5 text-[11px] ring-1" :class="p.configured ? 'bg-ok/10 text-ok ring-ok/20' : 'bg-stone-500/15 text-stone-400 ring-white/10'" x-text="p.configured ? 'set up' : 'not set up'"></span>
+                  <button x-show="me.owner || me.role === 'admin'" @click="ssoForm = {provider: p.provider, client_id: '', client_secret: '', error: ''}" class="rounded-md bg-night-800 px-2 py-1 ring-1 ring-white/10 hover:bg-night-700" x-text="p.configured ? 'Replace' : 'Set up'"></button>
+                </div>
+              </template>
+            </div>
+            <form x-show="ssoForm.provider" @submit.prevent="saveSSO()" class="mt-4 grid grid-cols-[1fr_1fr_auto] items-end gap-3 rounded-lg bg-night-850 p-4 ring-1 ring-white/5" autocomplete="off">
+              <label class="flex flex-col gap-1"><span class="text-stone-400" x-text="(ssoForm.provider === 'github' ? 'GitHub' : 'Google') + ' client ID'"></span><input x-model="ssoForm.client_id" required class="rounded-lg bg-night-900 px-3 py-2 font-mono outline-none ring-1 ring-white/10 focus:ring-amber-brand/60"></label>
+              <label class="flex flex-col gap-1"><span class="text-stone-400">Client secret</span><input x-model="ssoForm.client_secret" type="password" required autocomplete="new-password" class="rounded-lg bg-night-900 px-3 py-2 font-mono outline-none ring-1 ring-white/10 focus:ring-amber-brand/60"></label>
+              <div class="flex gap-2"><button type="button" @click="ssoForm.provider = ''" class="rounded-lg px-3 py-2 text-stone-400 hover:bg-white/5">Cancel</button><button class="rounded-lg bg-amber-brand px-3 py-2 font-medium text-night-950 hover:bg-amber-soft">Save</button></div>
+              <p x-show="ssoForm.error" class="col-span-3 text-red-300" x-text="ssoForm.error" role="alert"></p>
+            </form>
+          </section>
+
+          <section class="rounded-xl bg-night-900 p-5 ring-1 ring-white/5">
+            <h2 class="font-medium text-stone-100">Who may sign in</h2>
+            <p class="mt-1 text-stone-500">Nobody gets in without a rule. Everyone a rule matches, now or later, can get their own account.</p>
+            <ul class="mt-4 divide-y divide-white/5">
+              <li x-show="!data.rules.length" class="py-2 text-stone-500">No rules yet.</li>
+              <template x-for="r in data.rules" :key="r.kind + r.value">
+                <li class="flex items-center gap-3 py-2.5"><span class="flex-1 font-mono text-stone-100" x-text="ruleText(r)"></span><span class="rounded-md bg-night-800 px-1.5 py-0.5 text-[11px] ring-1 ring-white/10" x-text="r.role"></span>
+                  <button x-show="me.owner || r.role !== 'admin'" @click="removeRule(r)" class="rounded-md px-2 py-1 text-red-300 hover:bg-red-500/10">Remove</button></li>
+              </template>
+            </ul>
+            <form @submit.prevent="addRule()" class="mt-3 flex items-end gap-3">
+              <label class="flex flex-1 flex-col gap-1"><span class="text-stone-400">New rule</span><input x-model="ruleForm.rule" required placeholder="github:alice · github-org:acme/ops · google:@example.com" class="rounded-lg bg-night-850 px-3 py-2 font-mono outline-none ring-1 ring-white/10 focus:ring-amber-brand/60"></label>
+              <label class="flex flex-col gap-1"><span class="text-stone-400">Role</span><select x-model="ruleForm.role" class="rounded-lg bg-night-850 px-3 py-2 ring-1 ring-white/10"><option value="user">user</option><option value="admin" :disabled="!me.owner">admin</option></select></label>
+              <button class="rounded-lg bg-night-700 px-4 py-2 text-stone-100 ring-1 ring-white/10 hover:bg-night-600">Add rule</button>
+            </form>
+            <p x-show="ruleForm.error" class="mt-2 text-red-300" x-text="ruleForm.error" role="alert"></p>
+          </section>
+
+          <div class="grid grid-cols-2 gap-5">
+            <section class="rounded-xl bg-night-900 p-5 ring-1 ring-white/5" x-show="data.settings.shield">
+              <h2 class="font-medium text-stone-100">Shield limits</h2>
+              <p class="mt-1 text-stone-500">Block an address after this many refused tries.</p>
+              <form @submit.prevent="saveLimits()" class="mt-4 space-y-3">
+                <label class="flex items-center justify-between gap-3"><span class="text-stone-400">Refused tries</span><input type="number" min="3" max="1000" x-model="limits.max" class="w-24 rounded-lg bg-night-850 px-3 py-1.5 text-right font-mono ring-1 ring-white/10"></label>
+                <label class="flex items-center justify-between gap-3"><span class="text-stone-400">Within (minutes)</span><input type="number" min="1" max="1440" x-model="limits.window_minutes" class="w-24 rounded-lg bg-night-850 px-3 py-1.5 text-right font-mono ring-1 ring-white/10"></label>
+                <label class="flex items-center justify-between gap-3"><span class="text-stone-400">Block for (minutes)</span><input type="number" min="1" max="525600" x-model="limits.block_minutes" class="w-24 rounded-lg bg-night-850 px-3 py-1.5 text-right font-mono ring-1 ring-white/10"></label>
+                <button class="rounded-lg bg-night-700 px-4 py-2 text-stone-100 ring-1 ring-white/10 hover:bg-night-600">Save limits</button>
+              </form>
+            </section>
+            <section class="space-y-5">
+              <div class="rounded-xl bg-night-900 p-5 ring-1 ring-white/5">
+                <h2 class="font-medium text-stone-100">Sign-up port</h2>
+                <p class="mt-1 text-stone-500">Where invites, sign-in and shared-session codes are used<span x-text="data.settings.enroll.port ? ' (port ' + data.settings.enroll.port + ')' : ' (port 7443)'"></span>.</p>
+                <div class="mt-4 flex items-center justify-between">
+                  <span class="rounded-md px-1.5 py-0.5 text-[11px] ring-1" :class="data.settings.enroll.enabled ? 'bg-ok/10 text-ok ring-ok/20' : 'bg-stone-500/15 text-stone-400 ring-white/10'" x-text="data.settings.enroll.enabled ? 'on' : 'off'"></span>
+                  <button @click="setEnroll(!data.settings.enroll.enabled)" class="rounded-lg bg-night-700 px-3 py-1.5 text-stone-100 ring-1 ring-white/10 hover:bg-night-600" x-text="data.settings.enroll.enabled ? 'Turn off' : 'Turn on'"></button>
+                </div>
+              </div>
+              <div class="rounded-xl bg-night-900 p-5 ring-1 ring-white/5">
+                <h2 class="font-medium text-stone-100">Email and notifications</h2>
+                <p class="mt-1 text-stone-500" x-text="data.settings.mail_configured ? 'An email provider is set up.' : 'Not set up yet. Alerts are kept in the activity log and shown here. Email and webhooks come with Phase 5.'"></p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </template>
+    </div>
+  </main>
+</div>
+</template>
+
+<!-- Invite dialog -->
+<div x-show="invite.open" x-transition.opacity class="fixed inset-0 z-40 grid place-items-center bg-black/60 p-6" @click.self="invite.open = false">
+  <div class="w-full max-w-md rounded-2xl bg-night-900 p-6 ring-1 ring-white/10" role="dialog" aria-modal="true" aria-labelledby="inv-title">
+    <h2 id="inv-title" class="text-base font-semibold text-stone-50">Invite someone</h2>
+    <template x-if="!invite.result">
+      <form @submit.prevent="sendInvite()" class="mt-4 space-y-3">
+        <label class="flex flex-col gap-1"><span class="text-stone-400">GitHub name or email</span><input x-model="invite.who" required placeholder="github:alice or alice@example.com" class="rounded-lg bg-night-850 px-3 py-2 outline-none ring-1 ring-white/10 focus:ring-amber-brand/60"></label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex flex-col gap-1"><span class="text-stone-400">Role</span><select x-model="invite.role" class="rounded-lg bg-night-850 px-3 py-2 ring-1 ring-white/10"><option value="user">user</option><option value="admin" :disabled="!me || !me.owner">admin</option></select></label>
+          <label class="flex flex-col gap-1"><span class="text-stone-400">Access for (optional)</span><input x-model="invite.for" placeholder="7d, 12h, 90m" class="rounded-lg bg-night-850 px-3 py-2 outline-none ring-1 ring-white/10 focus:ring-amber-brand/60"></label>
+        </div>
+        <p class="text-stone-500">GitHub: their public keys are added now. Email: you get a one-time code to send them.</p>
+        <p x-show="invite.error" class="text-red-300" x-text="invite.error" role="alert"></p>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" @click="invite.open = false" class="rounded-lg px-3 py-2 text-stone-400 hover:bg-white/5">Cancel</button><button class="rounded-lg bg-amber-brand px-4 py-2 font-medium text-night-950 hover:bg-amber-soft">Invite</button></div>
+      </form>
+    </template>
+    <template x-if="invite.result">
+      <div class="mt-4 space-y-3">
+        <template x-if="invite.result.code">
+          <div>
+            <p class="text-stone-300">Send this code to them. It works once, for 48 hours, and is not shown again.</p>
+            <div class="mt-3 flex items-center gap-2 rounded-lg bg-night-850 p-3 ring-1 ring-white/10"><code class="flex-1 break-all font-mono text-amber-soft" x-text="invite.result.code"></code><button @click="copy(invite.result.code)" class="rounded-md bg-night-700 px-2 py-1 ring-1 ring-white/10">Copy</button></div>
+            <p class="mt-3 text-stone-500">They run <code class="font-mono text-stone-300">asp accept &lt;code&gt;@&lt;this server's address&gt;</code> on their computer.</p>
+          </div>
+        </template>
+        <template x-if="invite.result.member"><p class="text-stone-300"><span class="text-stone-100" x-text="invite.result.member.name"></span> can log in now with their GitHub keys.</p></template>
+        <div class="flex justify-end pt-2"><button @click="invite.open = false" class="rounded-lg bg-night-700 px-4 py-2 text-stone-100 ring-1 ring-white/10">Done</button></div>
+      </div>
+    </template>
+  </div>
+</div>
+
+<!-- Confirm dialog -->
+<div x-show="confirmBox" x-transition.opacity class="fixed inset-0 z-50 grid place-items-center bg-black/60 p-6" @click.self="confirmBox = null">
+  <div class="w-full max-w-sm rounded-2xl bg-night-900 p-6 ring-1 ring-white/10" role="alertdialog" aria-modal="true" aria-labelledby="cf-title">
+    <h2 id="cf-title" class="text-base font-semibold text-stone-50" x-text="confirmBox && confirmBox.title"></h2>
+    <p class="mt-2 text-stone-400" x-text="confirmBox && confirmBox.body"></p>
+    <div class="mt-5 flex justify-end gap-2"><button @click="confirmBox = null" class="rounded-lg px-3 py-2 text-stone-300 hover:bg-white/5">Keep it</button><button @click="confirmYes()" class="rounded-lg bg-red-500/90 px-3 py-2 font-medium text-white hover:bg-red-500" x-text="confirmBox && confirmBox.label"></button></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div x-show="toast" x-transition class="fixed bottom-5 right-5 z-50 rounded-lg px-4 py-2.5 shadow-lg ring-1" :class="toast && toast.bad ? 'bg-red-950 text-red-200 ring-red-500/30' : 'bg-night-800 text-stone-100 ring-white/10'" role="status" aria-live="polite" x-text="toast && toast.msg"></div>
+</body>
+</html>

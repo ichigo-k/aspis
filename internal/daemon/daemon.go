@@ -95,7 +95,7 @@ func New(cfg Config) (*Daemon, error) {
 		log.Close()
 		return nil, err
 	}
-	d.Deps = &svc.Deps{StateDir: cfg.StateDir, ServerName: cfg.ServerName, Log: log, RPC: rpc.NewServer(), Now: time.Now, CA: authority}
+	d.Deps = &svc.Deps{StateDir: cfg.StateDir, ServerName: cfg.ServerName, Log: log, RPC: rpc.NewServer(), Now: time.Now, CA: authority, Owners: cfg.Owners}
 	d.registerBuiltins()
 	for _, c := range svc.Components() {
 		if c.Init == nil {

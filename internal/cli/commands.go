@@ -34,21 +34,6 @@ func commands() []*Command {
 
 		{Name: "keys", Usage: "[new [--passkey]]", Summary: "list or create keys", Group: keys, Run: runKeys},
 
-		{Name: "share", Usage: "<server> <session> [--read-only]", Summary: "make an invite code", Group: share, Run: stub},
-		{Name: "join", Usage: "<ip> <session> --code <code>", Summary: "join a shared session", Group: share, Run: stub},
-		{Name: "who", Summary: "show who is in a session", Group: share, Run: stub},
-		{Name: "kick", Usage: "<session> <user>", Summary: "remove a person", Group: share, Run: stub},
-		{Name: "unshare", Usage: "<session>", Summary: "stop sharing", Group: share, Run: stub},
-
-		{Name: "members", Usage: "<server>", Summary: "list members", Group: access, Run: stub},
-		{Name: "role", Usage: "<server> <member> user|admin", Summary: "change a role", Group: access, Run: stub},
-		{Name: "revoke", Usage: "<server> <member>", Summary: "remove access", Group: access, Run: stub},
-		{Name: "invite", Usage: "<server> <who> --role user [--for 7d]", Summary: "invite a person", Group: access, Run: stub},
-		{Name: "accept", Usage: "<code>", Summary: "accept an invite", Group: access, Run: stub},
-		{Name: "configure", Usage: "github|google", Summary: "set up sign-in", Group: access, Run: stub},
-		{Name: "login", Usage: "<ip>", Summary: "sign in with GitHub or Google", Group: access, Run: stub},
-		{Name: "allow", Usage: "<rule>", Summary: "add an allow rule", Group: access, Run: stub},
-
 		{Name: "dash", Usage: "<server>", Summary: "open the dashboard", Group: dash, Run: stub},
 
 		{Name: "block", Usage: "<server> <ip|cidr> [--for 24h]", Summary: "block an address", Group: shield, Run: stub},
