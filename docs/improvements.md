@@ -53,3 +53,13 @@ Users want to type a command to leave a session running, not remember Ctrl-b d.
 - Keep Ctrl-b d as the fast way; it also works inside vim or a running program, where a typed command cannot.
 - `asp new` / `asp attach` print one start line: "Session work. Type `aspd detach` (or Ctrl-b d) to leave it running. `exit` ends it."
 - Decided: `aspd detach` only. No `aspd --exit` (sounds like stopping aspd), no `/exit` (the shell reads it as a file path), no extra alias.
+
+## 7. Speed
+
+Measured on this PC: `aspd version` and `asp ls` start in about 15 ms once warm. The first run of a new binary took 3 to 9 s, which is Windows Defender scanning it, not aspd.
+
+So the slow part is likely the network: every `asp` command opens a new SSH connection (Ghana to San Francisco, several round trips for the handshake and login). To confirm on the user's PC: `time ssh my-cloud-pc true` vs `time asp sessions my-cloud-pc`. If they are close, SSH is the cost.
+
+Fix ideas, in order:
+- Reuse one SSH connection: `asp` passes `-o ControlMaster=auto -o ControlPath=... -o ControlPersist=10m`. Later commands skip the handshake (about 1 round trip instead of many). Works with Linux, Mac and MSYS2 ssh; Windows' built-in OpenSSH does not support it, so detect and skip there.
+- If `aspd` itself is slow on the server, profile `aspd rpc` (startup, config load) there.
