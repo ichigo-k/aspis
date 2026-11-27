@@ -58,6 +58,9 @@ func fakeRelease(t *testing.T, tools []string, osName, arch string, badSum bool)
 // It returns the install dir, the combined output and the run error.
 func runInstall(t *testing.T, unameS, unameM, relRoot string, args ...string) (string, string, error) {
 	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("install.sh is for Linux and Mac; Windows has install.ps1")
+	}
 	sh, err := exec.LookPath("sh")
 	if err != nil {
 		t.Skip("no sh on this machine")

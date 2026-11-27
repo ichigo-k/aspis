@@ -178,7 +178,7 @@ const (
 
 // DetectMethod guesses the install method from the binary's path.
 func DetectMethod(exe string) Method {
-	p := strings.ToLower(filepath.ToSlash(exe))
+	p := strings.ToLower(strings.ReplaceAll(exe, `\`, "/"))
 	switch {
 	case strings.Contains(p, "/cellar/"), strings.Contains(p, "/homebrew/"), strings.Contains(p, "/linuxbrew/"):
 		return Brew
