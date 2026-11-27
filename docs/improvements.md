@@ -29,3 +29,16 @@ The script installs to `~/.local/bin`, which `sudo` does not search, so `sudo as
 - Real flags on every command (`--server`, `--port`, `--json`, `--quiet`, `--verbose`, `--version`), written the same way everywhere.
 - Unknown flags print a clear error and the usage line, then exit 2.
 - Optional later: man pages (`man asp`) and shell completion for bash, zsh, fish and PowerShell.
+
+## 5. Found in the first real test (v0.1.0)
+
+Worked: `add`, `ls`, `rm`, connect, `push`, `pull`, `cp`, `fwd`, `new`.
+
+Problems:
+- `asp dash` fails: `aspd: open /var/lib/aspd/config.json: permission denied`. `aspd rpc` runs as the user and cannot read root's config. Fixed locally on branch `fix-sshd-principals` (commit 14fb6f5), not released.
+- `aspd setup-sshd --apply` wrote a quoted program path; sshd refused it ("must be an absolute path"). Fixed locally (fded331), not released.
+- `asp new` drops you into the shell with no hint. It should print one line first: "Session work. Ctrl-b then d to leave it running."
+- Typing `exit` inside a session ends it for good. Fine, but the start hint should say so.
+- `asp sessions` prints nothing when there are none. It should say "No sessions on my-cloud-pc."
+- `asp detach` only prints the key hint. Either remove it from the list or make it detach from inside a session.
+- Pasting several `asp` lines at once: after `asp new` attaches, the rest go to the server shell ("Command 'asp' not found"). Not a bug, but worth a note in the docs.
