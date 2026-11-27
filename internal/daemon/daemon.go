@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net"
 	"os"
 	"os/user"
@@ -72,7 +73,9 @@ func LoadConfig() (Config, error) {
 	if c.StateDir == "" {
 		c.StateDir = defState
 	}
-	if err := store.Load(filepath.Join(c.StateDir, "config.json"), &c); err != nil {
+	// A normal user running `aspd rpc` cannot read root's config, and needs
+	// only the socket path, so an unreadable file means "use the defaults".
+	if err := store.Load(filepath.Join(c.StateDir, "config.json"), &c); err != nil && !errors.Is(err, fs.ErrPermission) {
 		return c, err
 	}
 	if s := os.Getenv("ASPD_SOCKET"); s != "" {
