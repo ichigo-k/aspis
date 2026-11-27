@@ -48,11 +48,29 @@ const DefaultStateDir = "/var/lib/aspd"
 // DefaultSocket is the control socket unless configured.
 const DefaultSocket = "/run/aspd/aspd.sock"
 
+// userDefaults picks the folders when nothing is configured. Root (or a
+// system with no uid) uses the system folders. Anyone else gets folders in
+// their own home, so `aspd serve` works without exports or sudo. A normal
+// user still talks to a root daemon when its socket exists.
+func userDefaults(euid int, home string, rootSocketExists bool) (state, socket string) {
+	if euid <= 0 || home == "" {
+		return DefaultStateDir, DefaultSocket
+	}
+	state = filepath.Join(home, ".local", "state", "aspd")
+	if rootSocketExists {
+		return state, DefaultSocket
+	}
+	return state, filepath.Join(state, "aspd.sock")
+}
+
 // LoadConfig reads env ASPD_STATE / ASPD_SOCKET and <state>/config.json.
 func LoadConfig() (Config, error) {
+	home, _ := os.UserHomeDir()
+	_, statErr := os.Stat(DefaultSocket)
+	defState, defSocket := userDefaults(os.Geteuid(), home, statErr == nil)
 	c := Config{StateDir: os.Getenv("ASPD_STATE")}
 	if c.StateDir == "" {
-		c.StateDir = DefaultStateDir
+		c.StateDir = defState
 	}
 	if err := store.Load(filepath.Join(c.StateDir, "config.json"), &c); err != nil {
 		return c, err
@@ -61,7 +79,7 @@ func LoadConfig() (Config, error) {
 		c.Socket = s
 	}
 	if c.Socket == "" {
-		c.Socket = DefaultSocket
+		c.Socket = defSocket
 	}
 	if c.ServerName == "" {
 		c.ServerName, _ = os.Hostname()
