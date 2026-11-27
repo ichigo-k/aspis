@@ -6,7 +6,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"net"
+	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
@@ -94,5 +96,42 @@ func TestUnidentifiedPeerRefused(t *testing.T) {
 	_ = json.Unmarshal([]byte(exchange(t, d, "ASPD/1 \n{\"method\":\"aspd.whoami\"}\n")), &r)
 	if r.Error == nil || r.Error.Code != rpc.CodeForbidden {
 		t.Fatalf("got %+v", r)
+	}
+}
+
+func TestUserDefaults(t *testing.T) {
+	s, sock := userDefaults(0, "/root", false)
+	if s != DefaultStateDir || sock != DefaultSocket {
+		t.Fatal("root must use system folders", s, sock)
+	}
+	s, sock = userDefaults(1000, "/home/k", false)
+	want := filepath.Join("/home/k", ".local", "state", "aspd")
+	if s != want || sock != filepath.Join(want, "aspd.sock") {
+		t.Fatal("normal user must use home folders", s, sock)
+	}
+	if _, sock = userDefaults(1000, "/home/k", true); sock != DefaultSocket {
+		t.Fatal("normal user must reach a root daemon", sock)
+	}
+	if s, _ = userDefaults(-1, "", false); s != DefaultStateDir {
+		t.Fatal("no uid: system folders", s)
+	}
+}
+
+// A normal user's `aspd rpc` cannot read root's config.json; it must still
+// get a config (the socket path) instead of "permission denied".
+func TestLoadConfigUnreadableFile(t *testing.T) {
+	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
+		t.Skip("needs unix file modes and a non-root user")
+	}
+	dir := t.TempDir()
+	p := filepath.Join(dir, "config.json")
+	if err := os.WriteFile(p, []byte(`{"socket":"/x.sock"}`), 0o000); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("ASPD_STATE", dir)
+	t.Setenv("ASPD_SOCKET", "")
+	c, err := LoadConfig()
+	if err != nil || c.Socket == "" {
+		t.Fatalf("got %+v, %v", c, err)
 	}
 }

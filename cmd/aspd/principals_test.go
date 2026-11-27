@@ -12,7 +12,8 @@ func TestDropInAsksAspdForPrincipals(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		"AuthorizedPrincipalsCommand \"/usr/local/bin/aspd\" principals --state \"/var/lib/aspd\" %u\n",
+		// The program path must be bare: sshd refuses a quoted one.
+		"AuthorizedPrincipalsCommand /usr/local/bin/aspd principals --state \"/var/lib/aspd\" %u\n",
 		"TrustedUserCAKeys \"/var/lib/aspd/ca/user_ca.pub\"\n",
 		"AuthorizedPrincipalsCommandUser root\n",
 		"AuthorizedKeysFile .ssh/authorized_keys /etc/ssh/aspd-keys/%u\n",
@@ -23,13 +24,14 @@ func TestDropInAsksAspdForPrincipals(t *testing.T) {
 	}
 }
 
-// N1/N7: the path is quoted, and a path that cannot be quoted is refused.
+// N1/N7: data paths are quoted, the program path is bare, and a path that
+// cannot be written safely is refused.
 func TestDropInQuotesPaths(t *testing.T) {
-	got, err := dropInText("/var/lib/a b/ca.pub", "/opt/my aspd/aspd", "/var/lib/a b")
-	if err != nil || !strings.Contains(got, `"/opt/my aspd/aspd" principals --state "/var/lib/a b" %u`) {
+	got, err := dropInText("/var/lib/a b/ca.pub", "/opt/aspd/aspd", "/var/lib/a b")
+	if err != nil || !strings.Contains(got, `/opt/aspd/aspd principals --state "/var/lib/a b" %u`) {
 		t.Fatalf("got %q, %v", got, err)
 	}
-	for _, bad := range []string{`/x"y`, "/x\ny", `/x\y`, "rel/aspd"} {
+	for _, bad := range []string{`/x"y`, "/x\ny", `/x\y`, "rel/aspd", "/opt/my aspd/aspd"} {
 		if _, err := dropInText("/ca.pub", bad, "/var/lib/aspd"); err == nil {
 			t.Errorf("accepted %q", bad)
 		}
