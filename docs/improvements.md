@@ -44,3 +44,4 @@ Problems:
 - Pasting several `asp` lines at once: after `asp new` attaches, the rest go to the server shell ("Command 'asp' not found"). Not a bug, but worth a note in the docs.
 - BUG: `asp sessions my-cloud-pc` printed nothing, but `asp new my-cloud-pc work` then said session "work" already exists. The list hides real sessions.
 - The "already exists" hint says `asp attach <server> work`; it should name the real server: `asp attach my-cloud-pc work`.
+- `asp share` fails with the same `config.json: permission denied` as `asp dash` (same fix, 14fb6f5).
