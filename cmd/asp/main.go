@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"aspis/internal/cli"
+	"aspis/internal/update"
 )
 
 func main() {
@@ -23,6 +24,13 @@ func main() {
 		SSHDir: filepath.Join(home, ".ssh"),
 		Exec:   execProgram,
 		Sleep:  time.Sleep,
+	}
+	if dir, err := os.UserConfigDir(); err == nil {
+		env.ConfigDir = filepath.Join(dir, "aspis")
+	}
+	if !update.Disabled() {
+		env.Update = &update.Checker{CacheFile: update.CacheFile("update-asp.json")}
+		env.UpdateNotice = update.IsTerminal(os.Stderr) && update.IsTerminal(os.Stdout)
 	}
 	os.Exit(cli.New().Run(env, os.Args[1:]))
 }

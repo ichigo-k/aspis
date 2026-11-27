@@ -49,6 +49,7 @@ func run(ctx context.Context, args []string) error {
 		return daemon.RunShim(cfg.Socket, os.Stdin, os.Stdout)
 	case "version":
 		fmt.Println("aspd", daemon.Version)
+		versionNotice(ctx)
 		return nil
 	case "help", "-h", "--help":
 		usage()
