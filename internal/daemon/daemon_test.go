@@ -1,0 +1,98 @@
+package daemon
+
+import (
+	"bufio"
+	"context"
+	"encoding/json"
+	"fmt"
+	"net"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"aspis/internal/model"
+	"aspis/internal/rpc"
+)
+
+type dir map[string]*model.Member
+
+func (d dir) Lookup(u string) (*model.Member, bool) { m, ok := d[u]; return m, ok }
+func (d dir) AdminIPs() []string                    { return nil }
+
+func newTestDaemon(t *testing.T, uid int) *Daemon {
+	t.Helper()
+	d, err := New(Config{StateDir: t.TempDir(), Socket: filepath.Join(t.TempDir(), "s.sock"), ServerName: "test", Owners: []string{"kofi"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { d.Close() })
+	d.PeerUID = func(net.Conn) (int, error) { return uid, nil }
+	d.LookupUser = func(u int) (string, error) {
+		return map[int]string{0: "root", 1000: "kofi", 1001: "ama", 1002: "stranger"}[u], nil
+	}
+	d.Deps.Directory = dir{"ama": {Name: "ama", Role: model.RoleUser}}
+	return d
+}
+
+// exchange runs d.handle over an in-memory pipe and returns the first reply line.
+func exchange(t *testing.T, d *Daemon, send string) string {
+	t.Helper()
+	client, server := net.Pipe()
+	defer client.Close()
+	go d.handle(context.Background(), server)
+	client.SetDeadline(time.Now().Add(3 * time.Second))
+	go fmt.Fprint(client, send)
+	line, _ := bufio.NewReader(client).ReadString('\n')
+	return line
+}
+
+func TestCallerResolution(t *testing.T) {
+	cases := []struct {
+		uid      int
+		wantErr  bool
+		wantRole model.Role
+		owner    bool
+	}{{0, false, model.RoleAdmin, true}, {1000, false, model.RoleAdmin, true}, {1001, false, model.RoleUser, false}, {1002, true, "", false}}
+	for _, tc := range cases {
+		d := newTestDaemon(t, tc.uid)
+		var r rpc.Response
+		line := exchange(t, d, "ASPD/1 203.0.113.9\n{\"method\":\"aspd.whoami\"}\n")
+		if err := json.Unmarshal([]byte(line), &r); err != nil {
+			t.Fatalf("uid %d: %q: %v", tc.uid, line, err)
+		}
+		if tc.wantErr {
+			if r.Error == nil || r.Error.Code != rpc.CodeForbidden {
+				t.Errorf("uid %d: want forbidden, got %+v", tc.uid, r)
+			}
+			continue
+		}
+		if r.Error != nil {
+			t.Fatalf("uid %d: %+v", tc.uid, r.Error)
+		}
+		var out struct{ Caller rpc.Caller }
+		_ = json.Unmarshal(r.Result, &out)
+		if out.Caller.Role != tc.wantRole || out.Caller.Owner != tc.owner || out.Caller.RemoteIP != "203.0.113.9" {
+			t.Errorf("uid %d: caller %+v", tc.uid, out.Caller)
+		}
+	}
+}
+
+func TestBadHandshakeDropped(t *testing.T) {
+	d := newTestDaemon(t, 0)
+	if line := exchange(t, d, "{\"method\":\"aspd.whoami\"}\n"); line != "" {
+		t.Fatalf("request without handshake was served: %q", line)
+	}
+}
+
+func TestUnidentifiedPeerRefused(t *testing.T) {
+	d := newTestDaemon(t, 0)
+	d.PeerUID = peerUID
+	if _, err := d.PeerUID(nil); err == nil {
+		t.Skip("platform identifies peers")
+	}
+	var r rpc.Response
+	_ = json.Unmarshal([]byte(exchange(t, d, "ASPD/1 \n{\"method\":\"aspd.whoami\"}\n")), &r)
+	if r.Error == nil || r.Error.Code != rpc.CodeForbidden {
+		t.Fatalf("got %+v", r)
+	}
+}
