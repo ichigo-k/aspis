@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"aspis/internal/sshx"
+	"aspis/internal/update"
 )
 
 // Env is what a command runs with. Tests build their own with fakes.
@@ -32,6 +33,10 @@ type Env struct {
 	Sleep func(time.Duration)
 	// SSH runs non-interactive remote commands (aspd rpc). sshx.Default when nil.
 	SSH sshx.Runner
+	// Update looks up new releases; nil turns every update feature off.
+	Update *update.Checker
+	// UpdateNotice allows the one-line notice after a command (terminals only).
+	UpdateNotice bool
 }
 
 // Context returns env.Ctx or Background.
@@ -136,6 +141,9 @@ func (a *App) Run(env *Env, args []string) int {
 	if args[0] == "version" || args[0] == "--version" {
 		fmt.Fprintln(env.Stdout, "asp", Version)
 		return 0
+	}
+	if args[0] != "update" {
+		defer startUpdateCheck(env)()
 	}
 	c, ok := a.cmds[args[0]]
 	rest := args[1:]

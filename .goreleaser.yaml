@@ -1,0 +1,104 @@
+# GoReleaser v2, free features only. Run by .github/workflows/release.yml on a v* tag.
+# Two separate packages come from one tag: asp (client) and aspd (server daemon).
+version: 2
+
+project_name: aspis
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: asp
+    main: ./cmd/asp
+    binary: asp
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w -X aspis/internal/cli.Version={{ .Version }}
+  - id: aspd
+    main: ./cmd/aspd
+    binary: aspd
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w -X aspis/internal/daemon.Version={{ .Version }}
+
+archives:
+  - id: asp
+    ids: [asp]
+    name_template: "asp_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+  - id: aspd
+    ids: [aspd]
+    name_template: "aspd_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^Merge "
+
+release:
+  github:
+    owner: ichigo-k
+    name: aspis
+
+brews:
+  - name: asp
+    ids: [asp]
+    repository:
+      owner: ichigo-k
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    directory: Formula
+    homepage: https://github.com/ichigo-k/aspis
+    description: "SSH with sessions that survive, sharing, and a shield (client)"
+    test: |
+      system "#{bin}/asp", "version"
+  - name: aspd
+    ids: [aspd]
+    repository:
+      owner: ichigo-k
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    directory: Formula
+    homepage: https://github.com/ichigo-k/aspis
+    description: "Aspis server daemon"
+    test: |
+      system "#{bin}/aspd", "version"
+
+scoops:
+  - name: asp
+    ids: [asp]
+    repository:
+      owner: ichigo-k
+      name: scoop-bucket
+      token: "{{ .Env.SCOOP_BUCKET_TOKEN }}"
+    homepage: https://github.com/ichigo-k/aspis
+    description: "SSH with sessions that survive, sharing, and a shield (client)"
+  - name: aspd
+    ids: [aspd]
+    repository:
+      owner: ichigo-k
+      name: scoop-bucket
+      token: "{{ .Env.SCOOP_BUCKET_TOKEN }}"
+    homepage: https://github.com/ichigo-k/aspis
+    description: "Aspis server daemon"
