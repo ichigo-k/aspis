@@ -52,6 +52,13 @@ func dropInText(caPub, aspdPath, stateDir string) (string, error) {
 		}
 		q[k] = `"` + p + `"`
 	}
+	// sshd checks that AuthorizedPrincipalsCommand starts with "/" before it
+	// reads quotes, so a quoted program path is refused ("must be an absolute
+	// path"). The program is written bare, which means it cannot hold spaces.
+	if strings.ContainsAny(aspdPath, " \t") {
+		return "", fmt.Errorf("aspd path %q has a space; sshd cannot run it. Install aspd to /usr/local/bin/aspd", aspdPath)
+	}
+	q["aspd"] = aspdPath
 	return "# Managed by aspd (aspd setup-sshd). Lets sshd accept certificates signed by aspd.\n" +
 		"TrustedUserCAKeys " + q["ca"] + "\n" +
 		"AuthorizedPrincipalsCommand " + q["aspd"] + " principals --state " + q["state"] + " %u\n" +
