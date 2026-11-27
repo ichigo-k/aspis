@@ -45,3 +45,12 @@ Problems:
 - BUG: `asp sessions my-cloud-pc` printed nothing, but `asp new my-cloud-pc work` then said session "work" already exists. The list hides real sessions.
 - The "already exists" hint says `asp attach <server> work`; it should name the real server: `asp attach my-cloud-pc work`.
 - `asp share` fails with the same `config.json: permission denied` as `asp dash` (same fix, 14fb6f5).
+
+## 6. Leave a session by typing a command
+
+Users want to type a command to leave a session running, not remember Ctrl-b d.
+- Add `aspd detach`: typed inside a session (it runs on the server), it tells aspd to drop this connection and keep the session alive. aspd knows which session from an env var it sets in the session (e.g. `ASPD_SESSION`).
+- Short alias inside sessions, e.g. `detach`.
+- Keep Ctrl-b d as the fast way; it also works inside vim or a running program, where a typed command cannot.
+- `asp new` / `asp attach` print one start line: "Session work. Type `aspd detach` (or Ctrl-b d) to leave it running. `exit` ends it."
+- Not `/exit` or `--exit`: the shell would read `/exit` as a file path, and a flag is not a command.
