@@ -70,7 +70,7 @@ brews:
     repository:
       owner: ichigo-k
       name: homebrew-tap
-      token: "{{ .Env.RELEASES_TOKEN }}"
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
     directory: Formula
     homepage: https://github.com/ichigo-k/aspis-releases
     description: "SSH with sessions that survive, sharing, and a shield (client)"
@@ -81,7 +81,7 @@ brews:
     repository:
       owner: ichigo-k
       name: homebrew-tap
-      token: "{{ .Env.RELEASES_TOKEN }}"
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
     directory: Formula
     homepage: https://github.com/ichigo-k/aspis-releases
     description: "Aspis server daemon"
@@ -94,7 +94,7 @@ scoops:
     repository:
       owner: ichigo-k
       name: scoop-bucket
-      token: "{{ .Env.RELEASES_TOKEN }}"
+      token: "{{ .Env.SCOOP_BUCKET_TOKEN }}"
     homepage: https://github.com/ichigo-k/aspis-releases
     description: "SSH with sessions that survive, sharing, and a shield (client)"
   - name: aspd
@@ -102,6 +102,6 @@ scoops:
     repository:
       owner: ichigo-k
       name: scoop-bucket
-      token: "{{ .Env.RELEASES_TOKEN }}"
+      token: "{{ .Env.SCOOP_BUCKET_TOKEN }}"
     homepage: https://github.com/ichigo-k/aspis-releases
     description: "Aspis server daemon"
