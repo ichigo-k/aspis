@@ -17,9 +17,9 @@ import (
 
 const (
 	// LatestURL is the GitHub API address of the newest release.
-	LatestURL = "https://api.github.com/repos/ichigo-k/aspis/releases/latest"
+	LatestURL = "https://api.github.com/repos/ichigo-k/aspis-releases/releases/latest"
 	// ReleasesURL is the page people can open to download by hand.
-	ReleasesURL = "https://github.com/ichigo-k/aspis/releases/latest"
+	ReleasesURL = "https://github.com/ichigo-k/aspis-releases/releases/latest"
 	// EnvOff turns the check off when set to 1.
 	EnvOff = "ASPIS_NO_UPDATE_CHECK"
 
@@ -202,9 +202,9 @@ func UpgradeCommand(m Method, tool, goos string) string {
 	}
 	if goos == "windows" {
 		if tool == "aspd" {
-			return "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/ichigo-k/aspis/main/install.ps1))) -Server"
+			return "& ([scriptblock]::Create((irm https://github.com/ichigo-k/aspis-releases/releases/latest/download/install.ps1))) -Server"
 		}
-		return "irm https://raw.githubusercontent.com/ichigo-k/aspis/main/install.ps1 | iex"
+		return "irm https://github.com/ichigo-k/aspis-releases/releases/latest/download/install.ps1 | iex"
 	}
-	return "curl -fsSL https://raw.githubusercontent.com/ichigo-k/aspis/main/install.sh | sh" + flag
+	return "curl -fsSL https://github.com/ichigo-k/aspis-releases/releases/latest/download/install.sh | sh" + flag
 }

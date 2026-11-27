@@ -1,6 +1,6 @@
 # Install asp (client) and/or aspd (server) from GitHub Releases on Windows.
-#   irm https://raw.githubusercontent.com/ichigo-k/aspis/main/install.ps1 | iex
-#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/ichigo-k/aspis/main/install.ps1))) -Server
+#   irm https://github.com/ichigo-k/aspis-releases/releases/latest/download/install.ps1 | iex
+#   & ([scriptblock]::Create((irm https://github.com/ichigo-k/aspis-releases/releases/latest/download/install.ps1))) -Server
 #   ... -Both
 # Installs to %LOCALAPPDATA%\Programs\aspis and adds it to your user PATH. No admin needed.
 param(
@@ -10,7 +10,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$repo = 'ichigo-k/aspis'
+$repo = 'ichigo-k/aspis-releases'
 $tools = @('asp')
 if ($Server) { $tools = @('aspd') }
 if ($Both) { $tools = @('asp', 'aspd') }

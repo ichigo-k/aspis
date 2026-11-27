@@ -57,9 +57,12 @@ changelog:
       - "^Merge "
 
 release:
+  extra_files:
+    - glob: install.sh
+    - glob: install.ps1
   github:
     owner: ichigo-k
-    name: aspis
+    name: aspis-releases
 
 brews:
   - name: asp
@@ -67,9 +70,9 @@ brews:
     repository:
       owner: ichigo-k
       name: homebrew-tap
-      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+      token: "{{ .Env.RELEASES_TOKEN }}"
     directory: Formula
-    homepage: https://github.com/ichigo-k/aspis
+    homepage: https://github.com/ichigo-k/aspis-releases
     description: "SSH with sessions that survive, sharing, and a shield (client)"
     test: |
       system "#{bin}/asp", "version"
@@ -78,9 +81,9 @@ brews:
     repository:
       owner: ichigo-k
       name: homebrew-tap
-      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+      token: "{{ .Env.RELEASES_TOKEN }}"
     directory: Formula
-    homepage: https://github.com/ichigo-k/aspis
+    homepage: https://github.com/ichigo-k/aspis-releases
     description: "Aspis server daemon"
     test: |
       system "#{bin}/aspd", "version"
@@ -91,14 +94,14 @@ scoops:
     repository:
       owner: ichigo-k
       name: scoop-bucket
-      token: "{{ .Env.SCOOP_BUCKET_TOKEN }}"
-    homepage: https://github.com/ichigo-k/aspis
+      token: "{{ .Env.RELEASES_TOKEN }}"
+    homepage: https://github.com/ichigo-k/aspis-releases
     description: "SSH with sessions that survive, sharing, and a shield (client)"
   - name: aspd
     ids: [aspd]
     repository:
       owner: ichigo-k
       name: scoop-bucket
-      token: "{{ .Env.SCOOP_BUCKET_TOKEN }}"
-    homepage: https://github.com/ichigo-k/aspis
+      token: "{{ .Env.RELEASES_TOKEN }}"
+    homepage: https://github.com/ichigo-k/aspis-releases
     description: "Aspis server daemon"
