@@ -28,7 +28,12 @@ const (
 	fCommand byte = 'C' // host -> guest client: "<guest> ran: <cmd>" for the audit log
 	fInfo    byte = 'I' // host -> client: JSON Info (reply to info, kick, kill)
 	fError   byte = 'E' // host -> client: text, the request was refused
+	fDetach  byte = 'Q' // host -> owner client: `aspd detach` was run inside the session
 )
+
+// EnvSession names the session a shell runs in. The host sets it for its
+// shell, so `aspd detach` typed inside knows which session to leave.
+const EnvSession = "ASPD_SESSION"
 
 const maxFrame = 1 << 20
 
@@ -69,10 +74,11 @@ func readFrame(r io.Reader) (frame, error) {
 const (
 	ModeAttach = "attach" // default
 	ModeInfo   = "info"
-	ModeKick   = "kick"  // remove every attachment of guest Hello.Target
-	ModeKill   = "kill"  // end the session
-	ModeClose  = "close" // refuse every guest, connected or not (unshare)
-	ModeOpen   = "open"  // accept guests again (a new share)
+	ModeKick   = "kick"   // remove every attachment of guest Hello.Target
+	ModeKill   = "kill"   // end the session
+	ModeClose  = "close"  // refuse every guest, connected or not (unshare)
+	ModeOpen   = "open"   // accept guests again (a new share)
+	ModeDetach = "detach" // drop every owner attachment; the session keeps running
 )
 
 // Hello opens every connection.

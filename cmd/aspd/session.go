@@ -35,6 +35,32 @@ func init() {
 	})
 }
 
+func init() {
+	svc.RegisterSubcommand(svc.Subcommand{
+		Name:    "detach",
+		Summary: "leave the session you are in; it keeps running",
+		Run:     runDetach,
+	})
+}
+
+// runDetach is typed inside a session. It asks that session's host to drop
+// the owner's connections; the shell keeps running.
+func runDetach(_ context.Context, args []string) error {
+	if len(args) != 0 {
+		return errors.New("usage: aspd detach")
+	}
+	name := os.Getenv(session.EnvSession)
+	if name == "" {
+		return errors.New("you are not inside an aspd session (start one with: asp new <server> <name>)")
+	}
+	c, err := dialOwn(name)
+	if err != nil {
+		return fmt.Errorf("cannot reach session %q: %w", name, err)
+	}
+	_, err = session.Request(c, session.Hello{Mode: session.ModeDetach})
+	return err
+}
+
 func runSession(ctx context.Context, args []string) error {
 	if len(args) == 0 {
 		return errors.New("usage: aspd session new|attach|ls|kill <name>")
@@ -106,6 +132,11 @@ func sessionHost(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
+	// The shell inherits this, so `aspd detach` typed inside finds its session.
+	if err := os.Setenv(session.EnvSession, name); err != nil {
+		ln.Close()
+		return err
+	}
 	term, err := session.StartPTY(uint16(*cols), uint16(*rows))
 	if err != nil {
 		ln.Close()
@@ -134,6 +165,7 @@ func sessionAttach(ctx context.Context, name string) error {
 		return err
 	}
 	cols, rows := session.TerminalSize(os.Stdout)
+	fmt.Fprintf(os.Stderr, "[session %s: type `aspd detach` or press Ctrl-b d to leave it running; `exit` ends it]\r\n", name)
 	ctx, cancel := context.WithCancel(ctx)
 	out, code, err := session.Attach(ctx, conn, os.Stdin, os.Stdout, session.AttachOptions{
 		Hello:  session.Hello{Cols: cols, Rows: rows},
