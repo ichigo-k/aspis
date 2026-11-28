@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CommandLine } from "./copy-button";
+import { CopyButton } from "./copy-button";
 
 const BASE = "https://github.com/ichigo-k/aspis-releases/releases/latest/download";
 
@@ -16,7 +16,7 @@ export function InstallTabs() {
 
   return (
     <div>
-      <div role="tablist" aria-label="Your system" className="mb-3 flex gap-1">
+      <div role="tablist" aria-label="Your system" className="mb-2 flex gap-4 text-sm">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -26,20 +26,27 @@ export function InstallTabs() {
             aria-selected={t.id === active}
             aria-controls="install-panel"
             onClick={() => setActive(t.id)}
-            className={`min-h-11 rounded-md px-3 text-sm transition-colors duration-150 ${
-              t.id === active ? "bg-raised text-text" : "text-muted hover:text-text"
+            className={`min-h-9 border-b-2 transition-colors duration-150 ${
+              t.id === active ? "border-accent text-text" : "border-transparent text-muted hover:text-text"
             }`}
           >
             {t.label}
           </button>
         ))}
       </div>
-      <div role="tabpanel" id="install-panel" aria-labelledby={`tab-${tab.id}`}>
-        <CommandLine cmd={tab.cmd} prompt={tab.prompt} />
+      <div
+        role="tabpanel"
+        id="install-panel"
+        aria-labelledby={`tab-${tab.id}`}
+        className="flex items-center gap-2 rounded-xl border border-line bg-surface p-1.5 pl-4"
+      >
+        <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap py-2 font-mono text-sm [scrollbar-width:none] [mask-image:linear-gradient(to_right,black_85%,transparent)]">
+          <span className="select-none text-accent">{tab.prompt} </span>
+          {tab.cmd}
+        </code>
+        <CopyButton text={tab.cmd} label="Copy install" primary />
       </div>
-      <p className="mt-3 text-sm text-muted">
-        No sudo, no admin. Checks the download before it installs.
-      </p>
+      <p className="mt-2 text-xs text-muted">Installs the asp client. No sudo. Checks the download first.</p>
     </div>
   );
 }

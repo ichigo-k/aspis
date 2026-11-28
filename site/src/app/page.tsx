@@ -1,5 +1,5 @@
 import { CommandLine } from "./copy-button";
-import { InstallTabs } from "./install-tabs";
+import { Hero } from "./hero";
 
 const RELEASES = "https://github.com/ichigo-k/aspis-releases/releases/latest";
 const BASE = `${RELEASES}/download`;
@@ -63,31 +63,48 @@ function Section({ id, kicker, title, children }: { id: string; kicker: string; 
   );
 }
 
+// An example session (written, not recorded): a long job keeps running
+// through a dropped connection.
 function Terminal() {
+  const p = <span className="select-none text-muted">$ </span>;
+  const r = <span className="select-none text-ok">kephas@web</span>;
   return (
-    <figure className="overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-        <span className="h-2.5 w-2.5 rounded-full bg-line" />
-        <span className="h-2.5 w-2.5 rounded-full bg-line" />
-        <span className="h-2.5 w-2.5 rounded-full bg-line" />
-        <figcaption className="ml-2 font-mono text-xs text-muted">laptop: ~</figcaption>
+    <figure className="overflow-hidden rounded-xl border border-line bg-surface shadow-[0_30px_80px_-40px_rgb(0_0_0/0.9)]">
+      <div className="flex items-center justify-between border-b border-line px-4 py-3">
+        <div className="flex gap-2" aria-hidden="true">
+          <span className="h-3 w-3 rounded-full bg-line" />
+          <span className="h-3 w-3 rounded-full bg-line" />
+          <span className="h-3 w-3 rounded-full bg-line" />
+        </div>
+        <figcaption className="font-mono text-xs text-muted">asp new web deploy</figcaption>
+        <span className="font-mono text-xs text-muted">example</span>
       </div>
-      <pre className="overflow-x-auto p-5 font-mono text-[13px] leading-6">
-        <code>
-          <span className="text-muted">$ </span>asp add web kephas@143.110.143.135{"\n"}
-          <span className="text-muted">saved web. Connect with: asp web</span>
-          {"\n\n"}
-          <span className="text-muted">$ </span>asp new web deploy{"\n"}
-          <span className="text-muted">[session deploy: type `aspd detach` to leave it running]</span>
-          {"\n"}
-          kephas@web:~$ ./migrate.sh{"\n"}
-          migrating 1,204 rows…{"\n"}
-          <span className="text-bad">asp: connection lost, retrying in 1s (try 1/20)</span>
-          {"\n"}
-          migrating 1,204 rows… done{"\n"}
-          kephas@web:~$ <span className="cursor" aria-hidden="true" />
-        </code>
-      </pre>
+      <div className="grid md:grid-cols-[1fr_15rem]">
+        <pre className="overflow-x-auto p-6 font-mono text-[13px] leading-7">
+          <code>
+            {p}asp add web kephas@143.110.143.135{"\n"}
+            <span className="text-muted">saved web</span>
+            {"\n"}
+            {p}asp new web deploy{"\n"}
+            <span className="text-muted">[session deploy: type `aspd detach` to leave it running]</span>
+            {"\n"}
+            {r}:~$ ./migrate.sh{"\n"}
+            migrating 1,204 rows … 64%{"\n"}
+            <span className="text-bad">asp: connection lost, retrying in 1s (try 1/20)</span>
+            {"\n"}
+            migrating 1,204 rows … 100%{"\n"}
+            {r}:~$ <span className="cursor" aria-hidden="true" />
+          </code>
+        </pre>
+        <aside className="hidden border-l border-line p-6 md:block">
+          <p className="font-mono text-xs uppercase tracking-widest text-muted">What happened</p>
+          <ol className="mt-4 space-y-4 text-sm">
+            <li className="flex gap-3"><span className="font-mono text-accent">1</span>Wi-Fi dropped mid-job.</li>
+            <li className="flex gap-3"><span className="font-mono text-accent">2</span>The shell kept running on the server.</li>
+            <li className="flex gap-3"><span className="font-mono text-accent">3</span>asp reconnected on its own.</li>
+          </ol>
+        </aside>
+      </div>
     </figure>
   );
 }
@@ -96,14 +113,14 @@ export default function Home() {
   return (
     <>
       <header className="sticky top-0 z-10 border-b border-line bg-bg/90 backdrop-blur-sm">
-        <nav aria-label="Main" className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
+        <nav aria-label="Main" className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
           <a href="#top" className="font-mono text-sm font-medium">
-            <span className="text-accent">▍</span>aspis
+            <span className="mr-1.5 inline-block h-3 w-1.5 bg-accent align-[-1px]" aria-hidden="true" />aspis
           </a>
           <ul className="flex items-center gap-1 text-sm text-muted">
-            <li><a className="rounded px-3 py-2 hover:text-text" href="#features">Features</a></li>
-            <li><a className="rounded px-3 py-2 hover:text-text" href="#install">Install</a></li>
-            <li><a className="rounded px-3 py-2 hover:text-text" href="#server">Server</a></li>
+            <li className="hidden sm:block"><a className="rounded px-3 py-2 hover:text-text" href="#features">Features</a></li>
+            <li className="hidden sm:block"><a className="rounded px-3 py-2 hover:text-text" href="#install">Install</a></li>
+            <li className="hidden sm:block"><a className="rounded px-3 py-2 hover:text-text" href="#server">Server</a></li>
             <li>
               <a className="rounded-md border border-line px-3 py-2 text-text hover:border-accent" href={RELEASES}>
                 Download
@@ -113,23 +130,12 @@ export default function Home() {
         </nav>
       </header>
 
-      <main id="top" className="mx-auto w-full max-w-5xl px-6">
-        <section className="grid gap-12 py-20 md:grid-cols-[1.05fr_1fr] md:items-center md:py-28">
-          <div>
-            <p className="font-mono text-xs text-muted">v0.1.0 · Linux, macOS, Windows</p>
-            <h1 className="mt-4 text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
-              SSH that stays <span className="text-accent">connected</span>.
-            </h1>
-            <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-muted">
-              Sessions that survive a dropped connection. One-time codes to share a terminal. A shield for your server.
-              No cloud. Just your servers.
-            </p>
-            <div className="mt-8">
-              <InstallTabs />
-            </div>
-          </div>
+      <main id="top" className="mx-auto w-full max-w-6xl overflow-x-clip px-6">
+        <Hero />
+
+        <div className="pb-20">
           <Terminal />
-        </section>
+        </div>
 
         <Section id="features" kicker="What it does" title="Everything plain SSH makes you script by hand.">
           <dl className="divide-y divide-line border-y border-line">
@@ -212,7 +218,7 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-6 py-8 text-sm text-muted sm:flex-row sm:justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-8 text-sm text-muted sm:flex-row sm:justify-between">
           <p className="font-mono">aspis · no cloud, no central server</p>
           <a className="hover:text-text" href={RELEASES}>Releases and checksums</a>
         </div>

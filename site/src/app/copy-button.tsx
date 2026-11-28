@@ -4,7 +4,7 @@ import { useState } from "react";
 
 // Copies text and says so for 1.5 s. If the clipboard is blocked, it says
 // that instead, so the user knows to select the text by hand.
-export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
+export function CopyButton({ text, label = "Copy", primary = false }: { text: string; label?: string; primary?: boolean }) {
   const [state, setState] = useState<"idle" | "done" | "fail">("idle");
 
   async function copy() {
@@ -22,7 +22,11 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
       type="button"
       onClick={copy}
       aria-label={`${label}: ${text}`}
-      className="shrink-0 min-h-11 rounded-md border border-line px-3 font-mono text-xs text-muted transition-colors duration-150 hover:border-accent hover:text-text"
+      className={
+        primary
+          ? "shrink-0 min-h-11 min-w-24 rounded-md bg-accent px-4 text-sm font-medium text-accent-ink transition-opacity duration-150 hover:opacity-90"
+          : "shrink-0 min-h-11 rounded-md border border-line px-3 font-mono text-xs text-muted transition-colors duration-150 hover:border-accent hover:text-text"
+      }
     >
       <span aria-live="polite">
         {state === "done" ? "Copied" : state === "fail" ? "Select it" : label}
