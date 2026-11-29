@@ -317,6 +317,19 @@ func (h *Host) serve(conn net.Conn) {
 		_ = writeFrame(conn, jsonFrame(fInfo, h.info()))
 		h.term.Close()
 		return
+	case ModeDetach:
+		// Only the owner can reach this socket, so this is the owner asking.
+		// Guests stay: they leave with their own connection.
+		h.mu.Lock()
+		d := frame{typ: fDetach}
+		for c := range h.clients {
+			if !c.guest {
+				c.finish(&d)
+			}
+		}
+		h.mu.Unlock()
+		_ = writeFrame(conn, jsonFrame(fInfo, h.info()))
+		return
 	case "", ModeAttach:
 	default:
 		refuse(conn, "unknown mode")

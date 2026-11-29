@@ -76,6 +76,9 @@ func Attach(ctx context.Context, conn net.Conn, in io.Reader, out io.Writer, opt
 			case fKicked:
 				done <- result{Kicked, 0, nil}
 				return
+			case fDetach:
+				done <- result{Detached, 0, nil}
+				return
 			case fError:
 				done <- result{Lost, 0, errors.New(string(f.data))}
 				return

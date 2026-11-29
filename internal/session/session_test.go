@@ -487,3 +487,29 @@ func TestValidName(t *testing.T) {
 		}
 	}
 }
+
+// `aspd detach` (ModeDetach) drops the owner's attachment, keeps guests
+// attached and keeps the shell running.
+func TestDetachRequestKeepsSessionAndGuests(t *testing.T) {
+	r := newRig(t)
+	owner := r.attach(Hello{})
+	guest := r.attach(Hello{Guest: true, Name: "bob"})
+	r.waitAttached(2)
+	if _, err := Request(r.ln.dial(), Hello{Mode: ModeDetach}); err != nil {
+		t.Fatal(err)
+	}
+	if res := owner.result(t); res.out != Detached || res.err != nil {
+		t.Fatalf("owner: %+v", res)
+	}
+	r.waitAttached(1)
+	select {
+	case res := <-guest.res:
+		t.Fatalf("guest was dropped: %+v", res)
+	default:
+	}
+	select {
+	case c := <-r.code:
+		t.Fatalf("session ended (code %d)", c)
+	default:
+	}
+}
