@@ -1,27 +1,43 @@
 import type { Metadata } from "next";
-import { Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import { ConsentBanner } from "./consent";
+import { ScrollProgress } from "./motion";
+import { SiteFooter } from "./site-footer";
+import { SiteHeader } from "./site-header";
 
-const sans = Inter_Tight({
-  variable: "--font-ui-sans",
+const display = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin"],
+  weight: "700",
+});
+
+const sans = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
 const mono = JetBrains_Mono({
-  variable: "--font-ui-mono",
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Aspis: SSH that stays connected",
+  title: { default: "Aspis: SSH that stays connected", template: "%s · Aspis" },
   description:
-    "Sessions that survive a dropped connection, one-time links to share a terminal, and a shield for your server. No cloud, just your servers.",
+    "Sessions that survive a dropped connection, one-time codes to share a terminal, and access control for your servers. No cloud, just your servers.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col font-sans">
+        <ScrollProgress />
+        <SiteHeader />
+        {children}
+        <SiteFooter />
+        <ConsentBanner />
+      </body>
     </html>
   );
 }

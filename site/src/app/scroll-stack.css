@@ -1,0 +1,48 @@
+/* ScrollStack, from React Bits. The stacking logic is theirs; the card look
+   below is adapted to this site's dark theme (colours come from globals.css). */
+
+.scroll-stack {
+  position: relative;
+  width: 100%;
+}
+
+.scroll-stack--contained {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.scroll-stack__inner {
+  position: relative;
+  padding-inline: clamp(0rem, 4%, 4rem);
+}
+
+.scroll-stack__slot {
+  position: sticky;
+}
+
+.scroll-stack-card {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--scroll-stack-card-height, 20rem);
+  padding: 2rem 2.25rem;
+  border-radius: 24px;
+  background: var(--subtle);
+  color: var(--text);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 -12px 40px -16px rgb(0 0 0 / 0.6),
+    0 24px 48px -24px rgb(0 0 0 / 0.7);
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+
+.scroll-stack-card__shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #000;
+  opacity: var(--scroll-stack-dim, 0);
+  pointer-events: none;
+}

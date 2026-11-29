@@ -1,228 +1,255 @@
-import { CommandLine } from "./copy-button";
-import { Hero } from "./hero";
-
-const RELEASES = "https://github.com/ichigo-k/aspis-releases/releases/latest";
-const BASE = `${RELEASES}/download`;
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import Link from "next/link";
+import { Architecture } from "./architecture";
+import { HeroVideo } from "./hero-video";
+import { highlightShell } from "./highlight";
+import { InstallTabs } from "./install-tabs";
+import { Reveal } from "./motion";
+import ScrollStack, { ScrollStackItem } from "./scroll-stack";
+import { ScrollStory } from "./scroll-story";
+import { Space } from "./space";
+import { UsageTabs } from "./usage-tabs";
 
 const features = [
   {
-    cmd: "asp new web work",
+    href: "/docs/sessions",
     title: "Sessions that survive",
-    body: "Your shell keeps running when Wi-Fi drops or the lid closes. asp reconnects and puts you back where you were.",
+    cmd: "asp new web work",
+    body: "Your shell keeps running on the server when Wi-Fi drops or the lid closes. asp reconnects and puts you back.",
   },
   {
-    cmd: "asp share web work --read-only",
-    title: "Share a terminal",
-    body: "Make a one-time code. A teammate joins your live session, read-only if you like. Commands they type are logged.",
-  },
-  {
+    href: "/docs/files",
+    title: "File copies that resume",
     cmd: "asp push ./build web:/srv/app",
-    title: "Files that resume",
-    body: "Upload and download with scp syntax. A cut connection picks up where it stopped, not from zero.",
+    body: "scp syntax. A copy cut off halfway picks up where it stopped, not from zero.",
   },
   {
-    cmd: "asp fwd web 5432",
+    href: "/docs/port-forwarding",
     title: "Ports, privately",
-    body: "Open a database or admin page on your laptop through SSH. Nothing new on the public internet.",
+    cmd: "asp fwd web 5432",
+    body: "Reach a remote database or admin page on your laptop. Nothing new opens to the internet.",
   },
   {
-    cmd: "asp login web --provider github",
+    href: "/docs/sharing",
+    title: "Share one live session",
+    cmd: "asp share web work --read-only",
+    body: "A one-time code lets a teammate into that session only, read-only if you like. Kick them out at any time.",
+  },
+  {
+    href: "/docs/members",
+    title: "Members and roles",
+    cmd: "asp invite web github:alice --for 7d",
+    body: "Give people their own login on the server as user or admin, with an expiry if you want one.",
+  },
+  {
+    href: "/docs/sso",
     title: "Sign in with GitHub or Google",
-    body: "Let people in by GitHub or Google account. Short-lived certificates, revoked the moment you say so.",
-  },
-  {
-    cmd: "asp audit web",
-    title: "A shield for the server",
-    body: "Block bad addresses, see who knocked, and check the server's SSH settings.",
+    cmd: "asp login your-server",
+    body: "Use your own OAuth app. People get short-lived certificates instead of keys you have to clean up.",
   },
 ];
 
-const methods = [
-  { what: "Script", client: `curl -fsSL ${BASE}/install.sh | sh`, server: `curl -fsSL ${BASE}/install.sh | sh -s -- --server` },
-  { what: "Homebrew", client: "brew install ichigo-k/tap/asp", server: "brew install ichigo-k/tap/aspd" },
-  { what: "Scoop", client: "scoop bucket add ichigo-k https://github.com/ichigo-k/scoop-bucket; scoop install asp", server: "scoop install aspd" },
-];
+// The hero video is a file you drop in public/. Checked when the site is built.
+// EXPERIMENT: true = the night sky is fixed behind every section of the home page.
+// Set to false to go back to the sky only in the hero (nothing else to change).
+const FIXED_BACKGROUND = true;
+// Section wrapper: see --bg-scrim in globals.css (the one knob for how much the sky shows).
+const PANEL = "fx-section";
 
-const serverSteps = [
-  { note: "Install the server helper.", cmd: `curl -fsSL ${BASE}/install.sh | sh -s -- --server` },
-  { note: "Put it where root can find it.", cmd: "sudo install -m 0755 ~/.local/bin/aspd /usr/local/bin/aspd" },
-  { note: "Start it in the background.", cmd: "sudo systemd-run --unit=aspd /usr/local/bin/aspd serve" },
-  { note: "Let SSH trust aspd. Keep your login open while you test.", cmd: "sudo aspd setup-sshd --apply && sudo systemctl reload ssh" },
-  { note: "From your laptop, save the server and go.", cmd: "asp add web you@your-server && asp web" },
-];
-
-function Section({ id, kicker, title, children }: { id: string; kicker: string; title: string; children: React.ReactNode }) {
-  return (
-    <section id={id} aria-labelledby={`${id}-title`} className="border-t border-line py-20">
-      <p className="font-mono text-xs uppercase tracking-widest text-accent">{kicker}</p>
-      <h2 id={`${id}-title`} className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-        {title}
-      </h2>
-      <div className="mt-10">{children}</div>
-    </section>
-  );
-}
-
-// An example session (written, not recorded): a long job keeps running
-// through a dropped connection.
-function Terminal() {
-  const p = <span className="select-none text-muted">$ </span>;
-  const r = <span className="select-none text-ok">kephas@web</span>;
-  return (
-    <figure className="overflow-hidden rounded-xl border border-line bg-surface shadow-[0_30px_80px_-40px_rgb(0_0_0/0.9)]">
-      <div className="flex items-center justify-between border-b border-line px-4 py-3">
-        <div className="flex gap-2" aria-hidden="true">
-          <span className="h-3 w-3 rounded-full bg-line" />
-          <span className="h-3 w-3 rounded-full bg-line" />
-          <span className="h-3 w-3 rounded-full bg-line" />
-        </div>
-        <figcaption className="font-mono text-xs text-muted">asp new web deploy</figcaption>
-        <span className="font-mono text-xs text-muted">example</span>
-      </div>
-      <div className="grid md:grid-cols-[1fr_15rem]">
-        <pre className="overflow-x-auto p-6 font-mono text-[13px] leading-7">
-          <code>
-            {p}asp add web kephas@143.110.143.135{"\n"}
-            <span className="text-muted">saved web</span>
-            {"\n"}
-            {p}asp new web deploy{"\n"}
-            <span className="text-muted">[session deploy: type `aspd detach` to leave it running]</span>
-            {"\n"}
-            {r}:~$ ./migrate.sh{"\n"}
-            migrating 1,204 rows … 64%{"\n"}
-            <span className="text-bad">asp: connection lost, retrying in 1s (try 1/20)</span>
-            {"\n"}
-            migrating 1,204 rows … 100%{"\n"}
-            {r}:~$ <span className="cursor" aria-hidden="true" />
-          </code>
-        </pre>
-        <aside className="hidden border-l border-line p-6 md:block">
-          <p className="font-mono text-xs uppercase tracking-widest text-muted">What happened</p>
-          <ol className="mt-4 space-y-4 text-sm">
-            <li className="flex gap-3"><span className="font-mono text-accent">1</span>Wi-Fi dropped mid-job.</li>
-            <li className="flex gap-3"><span className="font-mono text-accent">2</span>The shell kept running on the server.</li>
-            <li className="flex gap-3"><span className="font-mono text-accent">3</span>asp reconnected on its own.</li>
-          </ol>
-        </aside>
-      </div>
-    </figure>
-  );
-}
+const hasVideo = existsSync(join(process.cwd(), "public", "hero.mp4"));
+const hasPoster = existsSync(join(process.cwd(), "public", "hero-poster.jpg"));
 
 export default function Home() {
   return (
-    <>
-      <header className="sticky top-0 z-10 border-b border-line bg-bg/90 backdrop-blur-sm">
-        <nav aria-label="Main" className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
-          <a href="#top" className="font-mono text-sm font-medium">
-            <span className="mr-1.5 inline-block h-3 w-1.5 bg-accent align-[-1px]" aria-hidden="true" />aspis
-          </a>
-          <ul className="flex items-center gap-1 text-sm text-muted">
-            <li className="hidden sm:block"><a className="rounded px-3 py-2 hover:text-text" href="#features">Features</a></li>
-            <li className="hidden sm:block"><a className="rounded px-3 py-2 hover:text-text" href="#install">Install</a></li>
-            <li className="hidden sm:block"><a className="rounded px-3 py-2 hover:text-text" href="#server">Server</a></li>
-            <li>
-              <a className="rounded-md border border-line px-3 py-2 text-text hover:border-accent" href={RELEASES}>
-                Download
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </header>
-
-      <main id="top" className="mx-auto w-full max-w-6xl overflow-x-clip px-6">
-        <Hero />
-
-        <div className="pb-20">
-          <Terminal />
-        </div>
-
-        <Section id="features" kicker="What it does" title="Everything plain SSH makes you script by hand.">
-          <dl className="divide-y divide-line border-y border-line">
-            {features.map((f) => (
-              <div key={f.title} className="grid gap-2 py-6 md:grid-cols-[18rem_1fr] md:gap-10">
-                <dt>
-                  <p className="font-medium">{f.title}</p>
-                  <code className="mt-1 block font-mono text-xs text-accent">{f.cmd}</code>
-                </dt>
-                <dd className="max-w-[60ch] leading-relaxed text-muted">{f.body}</dd>
-              </div>
-            ))}
-          </dl>
-        </Section>
-
-        <Section id="install" kicker="Install" title="Two tools. Install one or both.">
-          <div className="mb-8 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-lg border border-line p-5">
-              <p className="font-mono text-sm text-accent">asp</p>
-              <p className="mt-2 text-muted">The client. Goes on your laptop.</p>
-            </div>
-            <div className="rounded-lg border border-line p-5">
-              <p className="font-mono text-sm text-accent">aspd</p>
-              <p className="mt-2 text-muted">The server helper. Goes on each server.</p>
-            </div>
+    <main className="flex-1 overflow-x-clip">
+      <section aria-label="Aspis" className="relative border-b border-border">
+        {/* The sky stays pinned to the screen while this section scrolls past it.
+            The content below is pulled up over it with a negative top margin
+            (the sky itself must keep its real height, or it would never be
+            pushed away when the section ends). */}
+        {FIXED_BACKGROUND ? (
+          <Space fixed />
+        ) : (
+          <div className="sticky top-0 h-svh">
+            <Space />
           </div>
-          <div className="overflow-x-auto rounded-lg border border-line">
-            <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="bg-surface text-muted">
-                <tr>
-                  <th scope="col" className="px-4 py-3 font-medium">How</th>
-                  <th scope="col" className="px-4 py-3 font-medium">asp (laptop)</th>
-                  <th scope="col" className="px-4 py-3 font-medium">aspd (server)</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {methods.map((m) => (
-                  <tr key={m.what}>
-                    <th scope="row" className="px-4 py-3 align-top font-medium">{m.what}</th>
-                    <td className="px-4 py-3 align-top"><code className="font-mono text-xs break-all">{m.client}</code></td>
-                    <td className="px-4 py-3 align-top"><code className="font-mono text-xs break-all">{m.server}</code></td>
-                  </tr>
-                ))}
-                <tr>
-                  <th scope="row" className="px-4 py-3 font-medium">By hand</th>
-                  <td colSpan={2} className="px-4 py-3 text-muted">
-                    Download the archive for your system from{" "}
-                    <a className="text-accent underline underline-offset-4" href={RELEASES}>GitHub Releases</a>, check it
-                    against <code className="font-mono text-xs">checksums.txt</code>, and put the binary on your PATH.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-4 text-sm text-muted">
-            Already installed? <code className="font-mono text-text">asp update</code> tells you the upgrade command for how
-            you installed it.
+        )}
+
+        <div className={`relative z-10 mx-auto max-w-5xl px-4 text-center sm:px-6 ${FIXED_BACKGROUND ? "" : "-mt-[100svh]"}`}>
+          <div className="flex min-h-svh flex-col items-center justify-center pb-[29svh] pt-24">
+          <h1 className="text-[clamp(3rem,9vw,7rem)] font-bold leading-[0.92] tracking-[-0.05em]">
+            <span className="rise block" style={{ animationDelay: "0.1s" }}>
+              SSH on
+            </span>
+            <span className="rise block" style={{ animationDelay: "0.28s" }}>
+              <span className="inline-block -rotate-1 rounded-[0.14em] bg-lime px-[0.12em] pb-[0.04em] text-[#17171a]">
+                steroids.
+              </span>
+            </span>
+          </h1>
+
+          <p
+            className="rise mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl"
+            style={{ animationDelay: "0.45s" }}
+          >
+            The SSH you already use, but it survives Wi-Fi drops, resumes cut file copies, shares a live terminal with one
+            code, and controls who is on your server. Same keys. Same config. No cloud.
           </p>
-        </Section>
 
-        <Section id="server" kicker="Server setup" title="Five steps on a fresh Linux server.">
-          <ol className="space-y-6">
-            {serverSteps.map((s, i) => (
-              <li key={s.cmd} className="grid gap-3 md:grid-cols-[2.5rem_1fr]">
-                <span aria-hidden="true" className="font-mono text-sm text-accent">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <p className="mb-2">{s.note}</p>
-                  <CommandLine cmd={s.cmd} />
+          <div className="rise mt-8 flex flex-wrap justify-center gap-3" style={{ animationDelay: "0.65s" }}>
+            <Link
+              href="/docs/getting-started/quickstart"
+              className="inline-flex min-h-11 items-center rounded-md bg-lime px-5 text-sm font-medium text-[#17171a] transition-transform duration-150 hover:-translate-y-0.5"
+            >
+              Quickstart
+            </Link>
+            <Link
+              href="/docs"
+              className="inline-flex min-h-11 items-center rounded-md border border-border px-5 text-sm font-medium transition-colors duration-150 hover:border-lime"
+            >
+              Read the docs
+            </Link>
+          </div>
+
+          </div>
+
+          {/* Below the first screen: the video rises over the pinned sky to meet the hills. */}
+          <div className="mx-auto max-w-4xl pb-20">
+            <HeroVideo available={hasVideo} poster={hasPoster ? "/hero-poster.jpg" : undefined} />
+          </div>
+        </div>
+      </section>
+
+      <div className={PANEL}>
+        <ScrollStory />
+      </div>
+
+      <div className={PANEL}>
+      <section aria-labelledby="features-title" className="mx-auto max-w-6xl px-4 pb-24 pt-24 sm:px-6">
+        <Reveal>
+          <p className="fx-copy font-mono text-xs uppercase tracking-widest text-accent">What you get</p>
+          <h2 id="features-title" className="fx-copy mt-3 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+            Everything plain SSH makes you script by hand.
+          </h2>
+        </Reveal>
+
+        {/* The cards pin one under the next as the page scrolls (ScrollStack,
+            from React Bits). It uses the page's own scroll, so no parent may
+            set overflow: hidden. */}
+        <div className="mt-12">
+          <ScrollStack
+            useWindowScroll
+            smoothScroll={false}
+            stackPosition={112}
+            itemDistance={80}
+            itemStackDistance={22}
+            itemScale={0.04}
+            baseScale={0.86}
+            dimAmount={0.16}
+            holdDistance={140}
+          >
+            {features.map((f, i) => (
+              <ScrollStackItem
+                key={f.href}
+                itemClassName="[--scroll-stack-card-height:25rem] sm:[--scroll-stack-card-height:21rem]"
+              >
+                <div className="flex h-full min-w-0 flex-col">
+                  <p className="font-mono text-xs text-accent">
+                    {String(i + 1).padStart(2, "0")} / {String(features.length).padStart(2, "0")}
+                  </p>
+                  <h3 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">{f.title}</h3>
+                  <p className="mt-3 max-w-xl leading-relaxed text-muted">{f.body}</p>
+                  <code className="mt-auto block overflow-x-auto rounded-md bg-code-bg px-4 py-3 font-mono text-sm whitespace-nowrap">
+                    <span className="mr-2 text-code-muted">$</span>
+                    {highlightShell(f.cmd)}
+                  </code>
+                  <Link href={f.href} className="mt-4 inline-flex w-fit items-center gap-1 text-sm font-medium text-accent hover:underline">
+                    Read the guide <span aria-hidden="true">→</span>
+                  </Link>
                 </div>
-              </li>
+              </ScrollStackItem>
             ))}
-          </ol>
-          <p className="mt-8 max-w-[60ch] text-sm text-muted">
-            Step 4 changes how the server accepts SSH logins. Undo it with{" "}
-            <code className="font-mono text-text">sudo rm /etc/ssh/sshd_config.d/50-aspd.conf && sudo systemctl reload ssh</code>.
-          </p>
-        </Section>
-      </main>
-
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-8 text-sm text-muted sm:flex-row sm:justify-between">
-          <p className="font-mono">aspis · no cloud, no central server</p>
-          <a className="hover:text-text" href={RELEASES}>Releases and checksums</a>
+          </ScrollStack>
         </div>
-      </footer>
-    </>
+      </section>
+
+      </div>
+
+      <section aria-labelledby="real-title" className="fx-subtle border-y border-border bg-subtle">
+        <div className="mx-auto grid max-w-6xl items-start gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
+          <Reveal>
+            <p className="fx-copy font-mono text-xs uppercase tracking-widest text-accent">Real usage</p>
+            <h2 id="real-title" className="fx-copy mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+              This is what it actually prints.
+            </h2>
+            <p className="fx-copy mt-5 max-w-md leading-relaxed text-muted">
+              No mock-ups. These panels are the output of the built <code className="font-mono text-text">asp</code> program,
+              run on a real machine. Save a server, list it, remove it, and see exactly what a wrong command tells you.
+            </p>
+            <Link href="/docs/reference/asp" className="mt-6 inline-block text-sm font-medium text-accent underline underline-offset-4">
+              See every command →
+            </Link>
+          </Reveal>
+          <Reveal delay={120} className="min-w-0">
+            <UsageTabs />
+          </Reveal>
+        </div>
+      </section>
+
+      <div className={PANEL}>
+      <section aria-labelledby="fit-title" className="mx-auto max-w-4xl px-4 py-24 text-center sm:px-6">
+        <Reveal>
+          <p className="fx-copy font-mono text-xs uppercase tracking-widest text-accent">How it fits</p>
+          <h2 id="fit-title" className="fx-copy mx-auto mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+            Two programs. Your own connection.
+          </h2>
+          <p className="fx-copy mx-auto mt-5 max-w-xl leading-relaxed text-muted">
+            <code className="font-mono text-text">asp</code> runs on your laptop and uses the SSH you already have.{" "}
+            <code className="font-mono text-text">aspd</code> runs on your server and adds the sessions, sharing and access
+            control.
+          </p>
+        </Reveal>
+        <Reveal delay={150} className="mt-10">
+          <Architecture />
+        </Reveal>
+      </section>
+
+      </div>
+      <div className={PANEL}>
+      <section aria-labelledby="cta-title" className="border-t border-border">
+        <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
+          <Reveal>
+            <h2 id="cta-title" className="fx-copy mx-auto text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
+              Install it in{" "}
+              <span className="inline-block -rotate-1 rounded-[0.14em] bg-lime px-[0.12em] pb-[0.04em] text-[#17171a]">
+                one line.
+              </span>
+            </h2>
+            <p className="fx-copy mx-auto mt-5 max-w-lg text-lg text-muted">
+              No sudo on your laptop, and the download is checked before it runs. Then add your first server.
+            </p>
+          </Reveal>
+          <Reveal delay={120} className="mx-auto mt-8 max-w-xl text-left">
+            <InstallTabs />
+          </Reveal>
+          <Reveal delay={200} className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/docs/getting-started/quickstart"
+              className="inline-flex min-h-11 items-center rounded-md bg-lime px-5 text-sm font-medium text-[#17171a] transition-transform duration-150 hover:-translate-y-0.5"
+            >
+              Quickstart
+            </Link>
+            <Link
+              href="/docs/getting-started/server-setup"
+              className="inline-flex min-h-11 items-center rounded-md border border-border px-5 text-sm font-medium hover:border-lime"
+            >
+              Set up a server
+            </Link>
+          </Reveal>
+        </div>
+      </section>
+      </div>
+    </main>
   );
 }
