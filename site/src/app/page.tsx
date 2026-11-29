@@ -1,0 +1,255 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import Link from "next/link";
+import { Architecture } from "./architecture";
+import { HeroVideo } from "./hero-video";
+import { highlightShell } from "./highlight";
+import { InstallTabs } from "./install-tabs";
+import { Reveal } from "./motion";
+import ScrollStack, { ScrollStackItem } from "./scroll-stack";
+import { ScrollStory } from "./scroll-story";
+import { Space } from "./space";
+import { UsageTabs } from "./usage-tabs";
+
+const features = [
+  {
+    href: "/docs/sessions",
+    title: "Sessions that survive",
+    cmd: "asp new web work",
+    body: "Your shell keeps running on the server when Wi-Fi drops or the lid closes. asp reconnects and puts you back.",
+  },
+  {
+    href: "/docs/files",
+    title: "File copies that resume",
+    cmd: "asp push ./build web:/srv/app",
+    body: "scp syntax. A copy cut off halfway picks up where it stopped, not from zero.",
+  },
+  {
+    href: "/docs/port-forwarding",
+    title: "Ports, privately",
+    cmd: "asp fwd web 5432",
+    body: "Reach a remote database or admin page on your laptop. Nothing new opens to the internet.",
+  },
+  {
+    href: "/docs/sharing",
+    title: "Share one live session",
+    cmd: "asp share web work --read-only",
+    body: "A one-time code lets a teammate into that session only, read-only if you like. Kick them out at any time.",
+  },
+  {
+    href: "/docs/members",
+    title: "Members and roles",
+    cmd: "asp invite web github:alice --for 7d",
+    body: "Give people their own login on the server as user or admin, with an expiry if you want one.",
+  },
+  {
+    href: "/docs/sso",
+    title: "Sign in with GitHub or Google",
+    cmd: "asp login your-server",
+    body: "Use your own OAuth app. People get short-lived certificates instead of keys you have to clean up.",
+  },
+];
+
+// The hero video is a file you drop in public/. Checked when the site is built.
+// EXPERIMENT: true = the night sky is fixed behind every section of the home page.
+// Set to false to go back to the sky only in the hero (nothing else to change).
+const FIXED_BACKGROUND = true;
+// Section wrapper: see --bg-scrim in globals.css (the one knob for how much the sky shows).
+const PANEL = "fx-section";
+
+const hasVideo = existsSync(join(process.cwd(), "public", "hero.mp4"));
+const hasPoster = existsSync(join(process.cwd(), "public", "hero-poster.jpg"));
+
+export default function Home() {
+  return (
+    <main className="flex-1 overflow-x-clip">
+      <section aria-label="Aspis" className="relative border-b border-border">
+        {/* The sky stays pinned to the screen while this section scrolls past it.
+            The content below is pulled up over it with a negative top margin
+            (the sky itself must keep its real height, or it would never be
+            pushed away when the section ends). */}
+        {FIXED_BACKGROUND ? (
+          <Space fixed />
+        ) : (
+          <div className="sticky top-0 h-svh">
+            <Space />
+          </div>
+        )}
+
+        <div className={`relative z-10 mx-auto max-w-5xl px-4 text-center sm:px-6 ${FIXED_BACKGROUND ? "" : "-mt-[100svh]"}`}>
+          <div className="flex min-h-svh flex-col items-center justify-center pb-[29svh] pt-24">
+          <h1 className="text-[clamp(3rem,9vw,7rem)] font-bold leading-[0.92] tracking-[-0.05em]">
+            <span className="rise block" style={{ animationDelay: "0.1s" }}>
+              SSH on
+            </span>
+            <span className="rise block" style={{ animationDelay: "0.28s" }}>
+              <span className="inline-block -rotate-1 rounded-[0.14em] bg-lime px-[0.12em] pb-[0.04em] text-[#17171a]">
+                steroids.
+              </span>
+            </span>
+          </h1>
+
+          <p
+            className="rise mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl"
+            style={{ animationDelay: "0.45s" }}
+          >
+            The SSH you already use, but it survives Wi-Fi drops, resumes cut file copies, shares a live terminal with one
+            code, and controls who is on your server. Same keys. Same config. No cloud.
+          </p>
+
+          <div className="rise mt-8 flex flex-wrap justify-center gap-3" style={{ animationDelay: "0.65s" }}>
+            <Link
+              href="/docs/getting-started/quickstart"
+              className="inline-flex min-h-11 items-center rounded-md bg-lime px-5 text-sm font-medium text-[#17171a] transition-transform duration-150 hover:-translate-y-0.5"
+            >
+              Quickstart
+            </Link>
+            <Link
+              href="/docs"
+              className="inline-flex min-h-11 items-center rounded-md border border-border px-5 text-sm font-medium transition-colors duration-150 hover:border-lime"
+            >
+              Read the docs
+            </Link>
+          </div>
+
+          </div>
+
+          {/* Below the first screen: the video rises over the pinned sky to meet the hills. */}
+          <div className="mx-auto max-w-4xl pb-20">
+            <HeroVideo available={hasVideo} poster={hasPoster ? "/hero-poster.jpg" : undefined} />
+          </div>
+        </div>
+      </section>
+
+      <div className={PANEL}>
+        <ScrollStory />
+      </div>
+
+      <div className={PANEL}>
+      <section aria-labelledby="features-title" className="mx-auto max-w-6xl px-4 pb-24 pt-24 sm:px-6">
+        <Reveal>
+          <p className="fx-copy font-mono text-xs uppercase tracking-widest text-accent">What you get</p>
+          <h2 id="features-title" className="fx-copy mt-3 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+            Everything plain SSH makes you script by hand.
+          </h2>
+        </Reveal>
+
+        {/* The cards pin one under the next as the page scrolls (ScrollStack,
+            from React Bits). It uses the page's own scroll, so no parent may
+            set overflow: hidden. */}
+        <div className="mt-12">
+          <ScrollStack
+            useWindowScroll
+            smoothScroll={false}
+            stackPosition={112}
+            itemDistance={80}
+            itemStackDistance={22}
+            itemScale={0.04}
+            baseScale={0.86}
+            dimAmount={0.16}
+            holdDistance={140}
+          >
+            {features.map((f, i) => (
+              <ScrollStackItem
+                key={f.href}
+                itemClassName="[--scroll-stack-card-height:25rem] sm:[--scroll-stack-card-height:21rem]"
+              >
+                <div className="flex h-full min-w-0 flex-col">
+                  <p className="font-mono text-xs text-accent">
+                    {String(i + 1).padStart(2, "0")} / {String(features.length).padStart(2, "0")}
+                  </p>
+                  <h3 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">{f.title}</h3>
+                  <p className="mt-3 max-w-xl leading-relaxed text-muted">{f.body}</p>
+                  <code className="mt-auto block overflow-x-auto rounded-md bg-code-bg px-4 py-3 font-mono text-sm whitespace-nowrap">
+                    <span className="mr-2 text-code-muted">$</span>
+                    {highlightShell(f.cmd)}
+                  </code>
+                  <Link href={f.href} className="mt-4 inline-flex w-fit items-center gap-1 text-sm font-medium text-accent hover:underline">
+                    Read the guide <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </ScrollStackItem>
+            ))}
+          </ScrollStack>
+        </div>
+      </section>
+
+      </div>
+
+      <section aria-labelledby="real-title" className="fx-subtle border-y border-border bg-subtle">
+        <div className="mx-auto grid max-w-6xl items-start gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
+          <Reveal>
+            <p className="fx-copy font-mono text-xs uppercase tracking-widest text-accent">Real usage</p>
+            <h2 id="real-title" className="fx-copy mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+              This is what it actually prints.
+            </h2>
+            <p className="fx-copy mt-5 max-w-md leading-relaxed text-muted">
+              No mock-ups. These panels are the output of the built <code className="font-mono text-text">asp</code> program,
+              run on a real machine. Save a server, list it, remove it, and see exactly what a wrong command tells you.
+            </p>
+            <Link href="/docs/reference/asp" className="mt-6 inline-block text-sm font-medium text-accent underline underline-offset-4">
+              See every command →
+            </Link>
+          </Reveal>
+          <Reveal delay={120} className="min-w-0">
+            <UsageTabs />
+          </Reveal>
+        </div>
+      </section>
+
+      <div className={PANEL}>
+      <section aria-labelledby="fit-title" className="mx-auto max-w-4xl px-4 py-24 text-center sm:px-6">
+        <Reveal>
+          <p className="fx-copy font-mono text-xs uppercase tracking-widest text-accent">How it fits</p>
+          <h2 id="fit-title" className="fx-copy mx-auto mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+            Two programs. Your own connection.
+          </h2>
+          <p className="fx-copy mx-auto mt-5 max-w-xl leading-relaxed text-muted">
+            <code className="font-mono text-text">asp</code> runs on your laptop and uses the SSH you already have.{" "}
+            <code className="font-mono text-text">aspd</code> runs on your server and adds the sessions, sharing and access
+            control.
+          </p>
+        </Reveal>
+        <Reveal delay={150} className="mt-10">
+          <Architecture />
+        </Reveal>
+      </section>
+
+      </div>
+      <div className={PANEL}>
+      <section aria-labelledby="cta-title" className="border-t border-border">
+        <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
+          <Reveal>
+            <h2 id="cta-title" className="fx-copy mx-auto text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
+              Install it in{" "}
+              <span className="inline-block -rotate-1 rounded-[0.14em] bg-lime px-[0.12em] pb-[0.04em] text-[#17171a]">
+                one line.
+              </span>
+            </h2>
+            <p className="fx-copy mx-auto mt-5 max-w-lg text-lg text-muted">
+              No sudo on your laptop, and the download is checked before it runs. Then add your first server.
+            </p>
+          </Reveal>
+          <Reveal delay={120} className="mx-auto mt-8 max-w-xl text-left">
+            <InstallTabs />
+          </Reveal>
+          <Reveal delay={200} className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/docs/getting-started/quickstart"
+              className="inline-flex min-h-11 items-center rounded-md bg-lime px-5 text-sm font-medium text-[#17171a] transition-transform duration-150 hover:-translate-y-0.5"
+            >
+              Quickstart
+            </Link>
+            <Link
+              href="/docs/getting-started/server-setup"
+              className="inline-flex min-h-11 items-center rounded-md border border-border px-5 text-sm font-medium hover:border-lime"
+            >
+              Set up a server
+            </Link>
+          </Reveal>
+        </div>
+      </section>
+      </div>
+    </main>
+  );
+}
