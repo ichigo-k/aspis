@@ -6,7 +6,7 @@ import { RELEASES, VERSION } from "./links";
 // `size` is a Tailwind text size class.
 export function Logo({ size = "text-2xl" }: { size?: string }) {
   return (
-    <span aria-label="Aspis" className={`font-display font-bold leading-none tracking-[-0.04em] ${size}`}>
+    <span aria-label="Aspis" className={`font-display font-bold leading-none tracking-[-0.02em] ${size}`}>
       <span aria-hidden="true">
         asp<span className="ml-[0.05em] rounded-[0.22em] bg-lime px-[0.14em] pb-[0.04em] text-[#17171a]">is</span>
       </span>
@@ -34,7 +34,7 @@ export function SiteHeader() {
           <span className="hidden font-mono text-xs text-muted sm:inline">{VERSION}</span>
           <a
             href={RELEASES}
-            className="inline-flex min-h-9 items-center rounded-md bg-lime px-3.5 text-sm font-medium text-[#17171a] hover:opacity-90"
+            className="inline-flex min-h-9 items-center rounded-md border border-border px-3.5 text-sm font-medium text-text transition-colors duration-150 hover:border-lime"
           >
             Download
           </a>

@@ -1,19 +1,15 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { JetBrains_Mono, Roboto } from "next/font/google";
 import "./globals.css";
 import { ConsentBanner } from "./consent";
 import { ScrollProgress } from "./motion";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 
-const display = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  weight: "700",
-});
-
-const sans = Inter({
-  variable: "--font-inter",
+// Roboto is the one face for body text, headings and the logo (variable, so
+// every weight the site uses, 400 to 700, comes from one file).
+const sans = Roboto({
+  variable: "--font-roboto",
   subsets: ["latin"],
 });
 
@@ -30,7 +26,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable} h-full antialiased`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <ScrollProgress />
         <SiteHeader />

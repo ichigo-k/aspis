@@ -60,8 +60,9 @@
   --color-tok-path: var(--tok-path);
   --color-tok-op: var(--tok-op);
   --color-tok-var: var(--tok-var);
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Roboto for everything but code; display and sans are the same face. */
+  --font-display: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
@@ -379,7 +380,33 @@ body:has([data-fixed-bg]) .scroll-stack-card {
 }
 body:has([data-fixed-bg]) .fx-copy {
   width: fit-content;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
   background: rgb(8 8 10 / calc(var(--bg-scrim) + 0.4));
   box-shadow: 0 0 22px 12px rgb(8 8 10 / calc(var(--bg-scrim) + 0.4));
   text-shadow: 0 1px 3px rgb(0 0 0 / 0.9), 0 0 14px rgb(0 0 0 / 0.8);
+}
+/* Dark text on a lime fill needs no shadow; it would only smudge it. */
+.bg-lime {
+  text-shadow: none;
+}
+
+/* Body copy breaks without a lone word on the last line; headings balance. */
+p,
+li {
+  text-wrap: pretty;
+}
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+/* The scroll cue at the bottom of the first screen: a slow nudge downward. */
+@keyframes cue {
+  50% {
+    transform: translateY(6px);
+  }
+}
+.scroll-cue {
+  animation: cue 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
