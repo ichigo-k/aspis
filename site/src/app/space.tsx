@@ -183,13 +183,15 @@ function Stars({ lite = false }: { lite?: boolean }) {
   return <canvas ref={ref} aria-hidden="true" className="absolute inset-0 h-full w-full" />;
 }
 
-// fixed: one full-viewport layer behind the whole page (the page content scrolls over it).
+// fixed: the sky behind the whole home page. The page wraps it in a sticky,
+// viewport-tall box (page.tsx), so it fills that box; the attribute switches
+// on the see-through section styles in globals.css.
 export function Space({ fixed = false }: { fixed?: boolean }) {
   return (
     <div
       aria-hidden="true"
       data-fixed-bg={fixed ? "" : undefined}
-      className={`pointer-events-none inset-0 overflow-hidden ${fixed ? "fixed -z-10 h-svh" : "absolute"}`}
+      className={`pointer-events-none inset-0 overflow-hidden absolute`}
       style={{ background: "linear-gradient(to bottom, #000 0%, #000 50%, #08090a 82%, #0e0f11 100%)" }}
     >
       <Stars lite={fixed} />

@@ -63,15 +63,21 @@ const hasPoster = existsSync(join(process.cwd(), "public", "hero-poster.jpg"));
 
 export default function Home() {
   return (
-    <main className="flex-1 overflow-x-clip">
-      <section aria-label="Aspis" className="relative border-b border-border">
-        {/* The sky stays pinned to the screen while this section scrolls past it.
-            The content below is pulled up over it with a negative top margin
-            (the sky itself must keep its real height, or it would never be
-            pushed away when the section ends). */}
-        {FIXED_BACKGROUND ? (
+    <main className="relative flex-1 overflow-x-clip">
+      {/* The sky is sticky to <main>, not fixed to the window: it stays pinned
+          behind every section, then the end of <main> carries it up and the
+          footer pushes it off screen instead of sliding over it. -mb cancels
+          its height so the sections start at the top. (overflow-x-clip, not
+          hidden, so sticky still works.) */}
+      {FIXED_BACKGROUND && (
+        <div aria-hidden="true" className="pointer-events-none sticky top-0 -z-10 -mb-[100svh] h-svh">
           <Space fixed />
-        ) : (
+        </div>
+      )}
+      <section aria-label="Aspis" className="relative border-b border-border">
+        {/* Hero-only sky: pinned while this section scrolls past it. The content
+            is pulled up over it with a negative top margin. */}
+        {!FIXED_BACKGROUND && (
           <div className="sticky top-0 h-svh">
             <Space />
           </div>
