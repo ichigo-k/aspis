@@ -87,9 +87,6 @@ export function UsageTabs() {
             ))}
           </code>
         </pre>
-        <figcaption className="border-t border-white/10 px-4 py-2 font-mono text-[11px] text-code-muted">
-          Real output from asp v0.1.0, captured from the built program. Hosts are documentation addresses.
-        </figcaption>
       </figure>
     </div>
   );
