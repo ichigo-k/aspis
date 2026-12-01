@@ -18,7 +18,7 @@ const term: { min: number; text: string; cls: string; prompt?: boolean }[] = [
   { min: 0, text: "./migrate.sh", cls: "", prompt: true },
   { min: 0, text: "migrating 1,204 rows … 38%", cls: "text-code-text" },
   { min: 1, text: "asp: connection lost, retrying in 1s (try 1/30)", cls: "text-warn" },
-  { min: 1, text: "asp: connection lost, retrying in 1s (try 2/30)", cls: "text-warn" },
+  { min: 1, text: "asp: connection lost, retrying in 2s (try 2/30)", cls: "text-warn" },
   { min: 2, text: "migrating 1,204 rows … 100%", cls: "text-ok" },
 ];
 
@@ -52,11 +52,10 @@ export function ScrollStory() {
       <div className="sticky top-14 flex h-[calc(100svh-3.5rem)] items-center overflow-hidden">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
           <div>
-            <p className="fx-copy font-mono text-xs uppercase tracking-widest text-accent">Scroll</p>
-            <h2 id="story-title" className="fx-copy mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
-              Your Wi-Fi dies.
+            <h2 id="story-title" className="fx-copy text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+              The connection drops.
               <br />
-              <span className="text-muted">Your work doesn&apos;t.</span>
+              <span className="text-muted">asp brings you back.</span>
             </h2>
 
             <ol className="fx-copy relative mt-8 space-y-6 border-l border-border pl-6">
@@ -69,13 +68,11 @@ export function ScrollStory() {
                 <li
                   key={s.title}
                   aria-current={stage === i ? "step" : undefined}
-                  className={`${stage === i ? "" : "hidden lg:block"} transition-opacity duration-500 ${
-                    stage === i ? "opacity-100" : "opacity-35"
-                  }`}
+                  className={stage === i ? "" : "hidden lg:block"}
                 >
-                  <p className="font-mono text-xs text-accent">0{i + 1}</p>
-                  <p className="mt-1 text-lg font-semibold">{s.title}</p>
-                  <p className="mt-1 max-w-md leading-relaxed text-muted">{s.body}</p>
+                  <p className={`font-mono text-xs transition-colors duration-300 ${stage === i ? "text-accent" : "text-muted"}`}>0{i + 1}</p>
+                  <p className={`mt-1 text-lg font-semibold transition-colors duration-300 ${stage === i ? "text-text" : "text-muted"}`}>{s.title}</p>
+                  <p className={`mt-1 max-w-md leading-relaxed transition-colors duration-300 ${stage === i ? "text-muted" : "text-code-muted"}`}>{s.body}</p>
                 </li>
               ))}
             </ol>

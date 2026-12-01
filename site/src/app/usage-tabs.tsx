@@ -55,8 +55,8 @@ export function UsageTabs() {
             onClick={() => setActive(t.id)}
             className={`min-h-10 cursor-pointer rounded-full border px-4 text-sm transition-colors duration-150 ${
               t.id === active
-                ? "border-lime bg-lime font-medium text-[#17171a]"
-                : "border-border text-muted hover:border-muted hover:text-text"
+                ? "border-[#17171a] bg-[#17171a] font-medium text-lime"
+                : "border-[#17171a]/35 font-medium text-[#17171a] hover:border-[#17171a]"
             }`}
           >
             {t.label}
@@ -64,7 +64,7 @@ export function UsageTabs() {
         ))}
       </div>
 
-      <figure className="overflow-hidden rounded-xl border border-border bg-code-bg shadow-2xl shadow-black/60">
+      <figure className="overflow-hidden rounded-xl border border-[#17171a] bg-code-bg shadow-2xl shadow-black/40">
         <div className="flex items-center gap-3 border-b border-white/10 px-4 py-2.5">
           <span className="flex items-center gap-2" aria-hidden="true">
             <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
@@ -79,7 +79,7 @@ export function UsageTabs() {
           id={`${uid}-panel`}
           aria-labelledby={`${uid}-tab-${tab.id}`}
           tabIndex={0}
-          className="side-scroll max-h-[26rem] min-h-[18rem] overflow-auto px-4 py-4 font-mono text-[13px] leading-6"
+          className="side-scroll max-h-[26rem] min-h-[18rem] overflow-auto px-4 py-4 font-mono text-[13px] leading-6 text-code-text"
         >
           <code key={tab.id} className="block animate-[rise_.4s_ease-out]">
             {tab.text.split("\n").map((l, i) => (
@@ -87,9 +87,6 @@ export function UsageTabs() {
             ))}
           </code>
         </pre>
-        <figcaption className="border-t border-white/10 px-4 py-2 font-mono text-[11px] text-code-muted">
-          Real output from asp v0.1.0, captured from the built program. Hosts are documentation addresses.
-        </figcaption>
       </figure>
     </div>
   );

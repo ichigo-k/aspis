@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import Link from "next/link";
 import { Architecture } from "./architecture";
+import { HeroTerminal } from "./hero-terminal";
 import { HeroVideo } from "./hero-video";
 import { highlightShell } from "./highlight";
 import { InstallTabs } from "./install-tabs";
@@ -62,59 +63,92 @@ const hasPoster = existsSync(join(process.cwd(), "public", "hero-poster.jpg"));
 
 export default function Home() {
   return (
-    <main className="flex-1 overflow-x-clip">
-      <section aria-label="Aspis" className="relative border-b border-border">
-        {/* The sky stays pinned to the screen while this section scrolls past it.
-            The content below is pulled up over it with a negative top margin
-            (the sky itself must keep its real height, or it would never be
-            pushed away when the section ends). */}
-        {FIXED_BACKGROUND ? (
+    <main className="relative flex-1 overflow-x-clip">
+      {/* The sky is sticky to <main>, not fixed to the window: it stays pinned
+          behind every section, then the end of <main> carries it up and the
+          footer pushes it off screen instead of sliding over it. -mb cancels
+          its height so the sections start at the top. (overflow-x-clip, not
+          hidden, so sticky still works.) */}
+      {FIXED_BACKGROUND && (
+        <div aria-hidden="true" className="pointer-events-none sticky top-0 -z-10 -mb-[100svh] h-svh">
           <Space fixed />
-        ) : (
+        </div>
+      )}
+      <section aria-label="Aspis" className="relative border-b border-border">
+        {/* Hero-only sky: pinned while this section scrolls past it. The content
+            is pulled up over it with a negative top margin. */}
+        {!FIXED_BACKGROUND && (
           <div className="sticky top-0 h-svh">
             <Space />
           </div>
         )}
 
-        <div className={`relative z-10 mx-auto max-w-5xl px-4 text-center sm:px-6 ${FIXED_BACKGROUND ? "" : "-mt-[100svh]"}`}>
-          <div className="flex min-h-svh flex-col items-center justify-center pb-[29svh] pt-24">
-          <h1 className="text-[clamp(3rem,9vw,7rem)] font-bold leading-[0.92] tracking-[-0.05em]">
-            <span className="rise block" style={{ animationDelay: "0.1s" }}>
-              SSH on
-            </span>
-            <span className="rise block" style={{ animationDelay: "0.28s" }}>
-              <span className="inline-block -rotate-1 rounded-[0.14em] bg-lime px-[0.12em] pb-[0.04em] text-[#17171a]">
-                steroids.
-              </span>
-            </span>
-          </h1>
-
-          <p
-            className="rise mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted sm:text-xl"
-            style={{ animationDelay: "0.45s" }}
-          >
-            The SSH you already use, but it survives Wi-Fi drops, resumes cut file copies, shares a live terminal with one
-            code, and controls who is on your server. Same keys. Same config. No cloud.
-          </p>
-
-          <div className="rise mt-8 flex flex-wrap justify-center gap-3" style={{ animationDelay: "0.65s" }}>
-            <Link
-              href="/docs/getting-started/quickstart"
-              className="inline-flex min-h-11 items-center rounded-md bg-lime px-5 text-sm font-medium text-[#17171a] transition-transform duration-150 hover:-translate-y-0.5"
+        <div className={`relative z-10 mx-auto max-w-6xl px-4 sm:px-6 ${FIXED_BACKGROUND ? "" : "-mt-[100svh]"}`}>
+          <div className="relative flex min-h-svh flex-col justify-center pb-24 pt-24 sm:pb-28">
+            <div className="grid items-center gap-10 text-center lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:text-left">
+              {/* min-w-0: the install pill's one-line command must scroll, not widen the page */}
+              <div className="min-w-0">
+                <h1 className="font-display text-balance text-[clamp(2.5rem,5.2vw,3.75rem)] font-bold leading-[1.05] tracking-[-0.02em]">
+                  <span className="rise block" style={{ animationDelay: "0.1s" }}>
+                    Your Wi-Fi dies.
+                  </span>
+                  <span className="rise block" style={{ animationDelay: "0.28s" }}>
+                    Your work doesn&apos;t.
+                  </span>
+                </h1>
+                <p
+                  className="rise mt-4 font-display text-xl font-bold tracking-[-0.01em] text-muted sm:text-2xl"
+                  style={{ animationDelay: "0.4s" }}
+                >
+                  Aspis is SSH on{" "}
+                  <span className="inline-block -rotate-1 rounded-[0.14em] bg-lime px-[0.12em] pb-[0.04em] text-[#17171a]">
+                    steroids.
+                  </span>
+                </p>
+                <p
+                  className="rise mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg lg:mx-0"
+                  style={{ animationDelay: "0.5s" }}
+                >
+                  The SSH you already use, but it survives Wi-Fi drops, resumes cut file copies, shares a live terminal
+                  with one code, and controls who is on your server. Same keys. Same config. No cloud.
+                </p>
+                <div
+                  className="rise mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 lg:justify-start"
+                  style={{ animationDelay: "0.6s" }}
+                >
+                  <Link
+                    href="/docs/getting-started/quickstart"
+                    className="inline-flex min-h-11 items-center rounded-md bg-lime px-5 text-sm font-medium text-[#17171a] transition-transform duration-150 hover:-translate-y-0.5"
+                  >
+                    Quickstart
+                  </Link>
+                  <Link
+                    href="/docs"
+                    className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted underline-offset-4 transition-colors duration-150 hover:text-text hover:underline"
+                  >
+                    Read the docs <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+                <div className="rise mt-4 flex justify-center lg:justify-start" style={{ animationDelay: "0.7s" }}>
+                  <InstallTabs compact />
+                </div>
+              </div>
+              <div className="rise min-w-0" style={{ animationDelay: "0.55s" }}>
+                <HeroTerminal />
+              </div>
+            </div>
+            <a
+              href="#story-title"
+              aria-label="Scroll to how a session survives"
+              className="scroll-cue absolute bottom-5 left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full text-muted transition-colors duration-150 hover:text-text"
             >
-              Quickstart
-            </Link>
-            <Link
-              href="/docs"
-              className="inline-flex min-h-11 items-center rounded-md border border-border px-5 text-sm font-medium transition-colors duration-150 hover:border-lime"
-            >
-              Read the docs
-            </Link>
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </a>
           </div>
-
-          </div>
-
-          {/* Below the first screen: the video rises over the pinned sky to meet the hills. */}
+          {/* Below the first screen: the video rises over the pinned sky to meet the hills.
+              Until public/hero.mp4 exists it shows a finished "coming soon" frame. */}
           <div className="mx-auto max-w-4xl pb-20">
             <HeroVideo available={hasVideo} poster={hasPoster ? "/hero-poster.jpg" : undefined} />
           </div>
@@ -128,8 +162,7 @@ export default function Home() {
       <div className={PANEL}>
       <section aria-labelledby="features-title" className="mx-auto max-w-6xl px-4 pb-24 pt-24 sm:px-6">
         <Reveal>
-          <p className="fx-copy font-mono text-xs uppercase tracking-widest text-accent">What you get</p>
-          <h2 id="features-title" className="fx-copy mt-3 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+          <h2 id="features-title" className="fx-copy max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
             Everything plain SSH makes you script by hand.
           </h2>
         </Reveal>
@@ -149,18 +182,15 @@ export default function Home() {
             dimAmount={0.16}
             holdDistance={140}
           >
-            {features.map((f, i) => (
+            {features.map((f) => (
               <ScrollStackItem
                 key={f.href}
                 itemClassName="[--scroll-stack-card-height:25rem] sm:[--scroll-stack-card-height:21rem]"
               >
                 <div className="flex h-full min-w-0 flex-col">
-                  <p className="font-mono text-xs text-accent">
-                    {String(i + 1).padStart(2, "0")} / {String(features.length).padStart(2, "0")}
-                  </p>
-                  <h3 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">{f.title}</h3>
+                  <h3 className="text-2xl font-bold tracking-tight sm:text-3xl">{f.title}</h3>
                   <p className="mt-3 max-w-xl leading-relaxed text-muted">{f.body}</p>
-                  <code className="mt-auto block overflow-x-auto rounded-md bg-code-bg px-4 py-3 font-mono text-sm whitespace-nowrap">
+                  <code className="mt-auto block overflow-x-auto rounded-md border border-border bg-subtle px-4 py-3 font-mono text-sm whitespace-nowrap">
                     <span className="mr-2 text-code-muted">$</span>
                     {highlightShell(f.cmd)}
                   </code>
@@ -176,18 +206,19 @@ export default function Home() {
 
       </div>
 
-      <section aria-labelledby="real-title" className="fx-subtle border-y border-border bg-subtle">
+      {/* Solid lime band: the one section that flips the theme. Text on lime is
+          always near-black; the terminal stays black. */}
+      <section aria-labelledby="real-title" className="on-lime bg-lime text-[#17171a]">
         <div className="mx-auto grid max-w-6xl items-start gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
           <Reveal>
-            <p className="fx-copy font-mono text-xs uppercase tracking-widest text-accent">Real usage</p>
-            <h2 id="real-title" className="fx-copy mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+            <h2 id="real-title" className="text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
               This is what it actually prints.
             </h2>
-            <p className="fx-copy mt-5 max-w-md leading-relaxed text-muted">
-              No mock-ups. These panels are the output of the built <code className="font-mono text-text">asp</code> program,
+            <p className="mt-5 max-w-md leading-relaxed text-[#17171a]/80">
+              No mock-ups. These panels are the output of the built <code className="font-mono font-semibold">asp</code> program,
               run on a real machine. Save a server, list it, remove it, and see exactly what a wrong command tells you.
             </p>
-            <Link href="/docs/reference/asp" className="mt-6 inline-block text-sm font-medium text-accent underline underline-offset-4">
+            <Link href="/docs/reference/asp" className="mt-6 inline-block text-sm font-semibold underline decoration-2 underline-offset-4 hover:decoration-[3px]">
               See every command →
             </Link>
           </Reveal>
@@ -197,14 +228,14 @@ export default function Home() {
         </div>
       </section>
 
-      <div className={PANEL}>
+      {/* Solid black: the diagram reads best with no sky or hills behind it. */}
+      <div className="relative bg-black">
       <section aria-labelledby="fit-title" className="mx-auto max-w-4xl px-4 py-24 text-center sm:px-6">
         <Reveal>
-          <p className="fx-copy font-mono text-xs uppercase tracking-widest text-accent">How it fits</p>
-          <h2 id="fit-title" className="fx-copy mx-auto mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+          <h2 id="fit-title" className="mx-auto text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
             Two programs. Your own connection.
           </h2>
-          <p className="fx-copy mx-auto mt-5 max-w-xl leading-relaxed text-muted">
+          <p className="mx-auto mt-5 max-w-xl leading-relaxed text-muted">
             <code className="font-mono text-text">asp</code> runs on your laptop and uses the SSH you already have.{" "}
             <code className="font-mono text-text">aspd</code> runs on your server and adds the sessions, sharing and access
             control.
