@@ -18,7 +18,7 @@ const term: { min: number; text: string; cls: string; prompt?: boolean }[] = [
   { min: 0, text: "./migrate.sh", cls: "", prompt: true },
   { min: 0, text: "migrating 1,204 rows … 38%", cls: "text-code-text" },
   { min: 1, text: "asp: connection lost, retrying in 1s (try 1/30)", cls: "text-warn" },
-  { min: 1, text: "asp: connection lost, retrying in 1s (try 2/30)", cls: "text-warn" },
+  { min: 1, text: "asp: connection lost, retrying in 2s (try 2/30)", cls: "text-warn" },
   { min: 2, text: "migrating 1,204 rows … 100%", cls: "text-ok" },
 ];
 

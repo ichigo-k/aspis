@@ -28,7 +28,7 @@
   height: var(--scroll-stack-card-height, 20rem);
   padding: 2rem 2.25rem;
   border-radius: 24px;
-  background: var(--subtle);
+  background: #000;
   color: var(--text);
   box-shadow:
     0 0 0 1px var(--border),

@@ -44,7 +44,7 @@ const linkClass =
 export function SiteFooter() {
   const install = `curl -fsSL ${BASE}/install.sh | sh`;
   return (
-    <footer className="border-t border-border bg-bg/95">
+    <footer className="relative border-t border-border bg-black">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]">
           <div className="min-w-0">

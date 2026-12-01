@@ -80,7 +80,8 @@ export default function Home() {
         <div className={`relative z-10 mx-auto max-w-6xl px-4 sm:px-6 ${FIXED_BACKGROUND ? "" : "-mt-[100svh]"}`}>
           <div className="relative flex min-h-svh flex-col justify-center pb-24 pt-24 sm:pb-28">
             <div className="grid items-center gap-10 text-center lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:text-left">
-              <div>
+              {/* min-w-0: the install pill's one-line command must scroll, not widen the page */}
+              <div className="min-w-0">
                 <h1 className="font-display text-balance text-[clamp(2.5rem,5.2vw,3.75rem)] font-bold leading-[1.05] tracking-[-0.02em]">
                   <span className="rise block" style={{ animationDelay: "0.1s" }}>
                     Your Wi-Fi dies.
@@ -183,7 +184,7 @@ export default function Home() {
                 <div className="flex h-full min-w-0 flex-col">
                   <h3 className="text-2xl font-bold tracking-tight sm:text-3xl">{f.title}</h3>
                   <p className="mt-3 max-w-xl leading-relaxed text-muted">{f.body}</p>
-                  <code className="mt-auto block overflow-x-auto rounded-md bg-code-bg px-4 py-3 font-mono text-sm whitespace-nowrap">
+                  <code className="mt-auto block overflow-x-auto rounded-md border border-border bg-subtle px-4 py-3 font-mono text-sm whitespace-nowrap">
                     <span className="mr-2 text-code-muted">$</span>
                     {highlightShell(f.cmd)}
                   </code>
@@ -199,17 +200,19 @@ export default function Home() {
 
       </div>
 
-      <section aria-labelledby="real-title" className="fx-subtle border-y border-border bg-subtle">
+      {/* Solid lime band: the one section that flips the theme. Text on lime is
+          always near-black; the terminal stays black. */}
+      <section aria-labelledby="real-title" className="on-lime bg-lime text-[#17171a]">
         <div className="mx-auto grid max-w-6xl items-start gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[0.8fr_1.2fr]">
           <Reveal>
-            <h2 id="real-title" className="fx-copy text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+            <h2 id="real-title" className="text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
               This is what it actually prints.
             </h2>
-            <p className="fx-copy mt-5 max-w-md leading-relaxed text-muted">
-              No mock-ups. These panels are the output of the built <code className="font-mono text-text">asp</code> program,
+            <p className="mt-5 max-w-md leading-relaxed text-[#17171a]/80">
+              No mock-ups. These panels are the output of the built <code className="font-mono font-semibold">asp</code> program,
               run on a real machine. Save a server, list it, remove it, and see exactly what a wrong command tells you.
             </p>
-            <Link href="/docs/reference/asp" className="mt-6 inline-block text-sm font-medium text-accent underline underline-offset-4">
+            <Link href="/docs/reference/asp" className="mt-6 inline-block text-sm font-semibold underline decoration-2 underline-offset-4 hover:decoration-[3px]">
               See every command →
             </Link>
           </Reveal>

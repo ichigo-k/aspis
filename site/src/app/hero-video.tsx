@@ -28,11 +28,7 @@ export function HeroVideo({ available, poster }: { available: boolean; poster?: 
   if (!available) {
     return (
       <div className="relative flex aspect-video w-full flex-col items-center justify-center gap-5 overflow-hidden rounded-2xl border border-border bg-code-bg px-6 text-center shadow-2xl shadow-black/60">
-        {/* a faint lime horizon and grid, so the frame reads as a screen, not a gap */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_120%,rgb(212_255_58/0.14),transparent_60%)]"
-        />
+        {/* a faint grid, so the frame reads as a screen, not a gap */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-40 [background-image:linear-gradient(rgb(255_255_255/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.04)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
