@@ -222,13 +222,14 @@ export default function Home() {
         </div>
       </section>
 
-      <div className={PANEL}>
+      {/* Solid black: the diagram reads best with no sky or hills behind it. */}
+      <div className="relative bg-black">
       <section aria-labelledby="fit-title" className="mx-auto max-w-4xl px-4 py-24 text-center sm:px-6">
         <Reveal>
-          <h2 id="fit-title" className="fx-copy mx-auto text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+          <h2 id="fit-title" className="mx-auto text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
             Two programs. Your own connection.
           </h2>
-          <p className="fx-copy mx-auto mt-5 max-w-xl leading-relaxed text-muted">
+          <p className="mx-auto mt-5 max-w-xl leading-relaxed text-muted">
             <code className="font-mono text-text">asp</code> runs on your laptop and uses the SSH you already have.{" "}
             <code className="font-mono text-text">aspd</code> runs on your server and adds the sessions, sharing and access
             control.
