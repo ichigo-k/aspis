@@ -385,18 +385,10 @@ body:has([data-fixed-bg]) footer {
 body:has([data-fixed-bg]) .scroll-stack-card {
   background: #000;
 }
+/* Copy over the sky: no box behind it, just a tight shadow on the letters so
+   it stays readable where a star or a hill sits behind a word. */
 body:has([data-fixed-bg]) .fx-copy {
-  width: fit-content;
-  /* side inset grows with the type: big headings get half an em */
-  padding: 0.75rem max(1.25rem, 0.5em);
-  border-radius: 0.75rem;
-  background: rgb(8 8 10 / calc(var(--bg-scrim) + 0.4));
-  box-shadow: 0 0 22px 12px rgb(8 8 10 / calc(var(--bg-scrim) + 0.4));
-  text-shadow: 0 1px 3px rgb(0 0 0 / 0.9), 0 0 14px rgb(0 0 0 / 0.8);
-}
-/* A list with a timeline rule down its left edge stays square-cornered. */
-body:has([data-fixed-bg]) ol.fx-copy {
-  border-radius: 0;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.85);
 }
 /* Dark text on a lime fill needs no shadow; it would only smudge it. */
 .bg-lime {
